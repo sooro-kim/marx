@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Falling Rate of Profit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Pinyon+Script&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .game { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px; align-items: start; }
+    @media (max-width: 960px) { .game { grid-template-columns: minmax(0, 1fr); } }
+    .act { font: 400 2.6rem/1 var(--f-script); color: var(--accent); }
+    .tally { font: 700 1rem var(--f-display); color: var(--ink-soft); text-align: right; }
+    .tally b { color: var(--accent); font-size: 1.3rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .85rem; color: var(--ink-soft); margin: 6px 0; }
+    .legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 5px; }
+    .chart-title { font: 700 .78rem var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); margin: 4px 0 0; }
+    .purses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+    @media (max-width: 560px) { .purses { grid-template-columns: 1fr 1fr; } }
+    .purses div { background: var(--paper-2); border: 1px solid var(--rule); border-radius: 6px; padding: 8px 12px; font-size: .82rem; color: var(--ink-soft); }
+    .purses b { display: block; font: 700 1.3rem var(--f-display); font-variant-numeric: tabular-nums; color: var(--ink); }
+    .bar { display: flex; height: 34px; border-radius: 5px; overflow: hidden; background: var(--paper-2); border: 1px solid var(--rule); margin: 8px 0 4px; }
+    .bar i { display: flex; align-items: center; justify-content: center; font: 700 .78rem var(--f-body); font-style: normal; color: #141416; white-space: nowrap; overflow: hidden; transition: width .35s; }
+    .barlab { display: flex; justify-content: space-between; gap: 8px; font-size: .8rem; color: var(--ink-soft); flex-wrap: wrap; }
+    .pred { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    .pred td { padding: 7px 4px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+    .pred .opts { display: flex; gap: 6px; justify-content: flex-end; }
+    .pred .opts button { width: 44px; height: 38px; border-radius: 8px; border: 1.5px solid var(--rule); background: var(--paper-2); color: var(--ink); font: 700 1.1rem var(--f-body); cursor: pointer; }
+    .pred .opts button:hover:not(:disabled) { border-color: var(--accent); }
+    .pred .opts button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .pred .opts button.correct { outline: 2px solid var(--right); outline-offset: 1px; }
+    .pred .opts button:disabled { cursor: default; }
+    .pred .mark { width: 26px; text-align: center; font-weight: 700; }
+    .pred .why { font-size: .9rem; color: var(--ink-soft); padding-top: 0; }
+    .event { padding: 12px 16px; background: var(--paper-2); border-left: 3px solid var(--accent); border-radius: 6px; margin: 10px 0; }
+    .event.bad { border-left-color: var(--wrong); }
+    .event p:last-child { margin-bottom: 0; }
+    .rules { font-size: .93rem; }
+    .rules p:last-child { margin-bottom: 0; }
+    .hand { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
+    @media (max-width: 480px) { .hand { grid-template-columns: minmax(0, 1fr); } }
+    .pcard { text-align: left; font: .88rem/1.4 var(--f-body); color: var(--ink); background: var(--paper-2); border: 1.5px solid var(--rule); border-radius: 8px; padding: 10px 12px; cursor: pointer; }
+    .pcard b { display: block; font: 700 1.02rem var(--f-display); color: var(--ink); margin-bottom: 2px; }
+    .pcard .eff { color: var(--ink-soft); display: block; }
+    .pcard .tag2 { display: inline-block; margin-top: 6px; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--price); }
+    .pcard:hover:not(:disabled) { border-color: var(--accent); }
+    .pcard.on { border-color: var(--accent); background: rgba(229, 87, 75, .14); }
+    .pcard:disabled { opacity: .45; cursor: not-allowed; }
+    .pcard.used { text-decoration: line-through; text-decoration-color: var(--ink-soft); }
+    .deal { display: flex; gap: 12px; align-items: center; padding: 10px 14px; border: 1.5px dashed var(--rule); border-radius: 8px; margin: 10px 0; }
+    .deal .face { font: 700 1.05rem var(--f-display); color: var(--price); white-space: nowrap; }
+    .deal p { margin: 0; font-size: .9rem; color: var(--ink-soft); }
+    .nocard { margin-top: 2px; }
+    .declog { font-size: .86rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; margin: 8px 0 0; }
+    .declog span { display: inline-block; margin-right: 10px; }
+    .declog .low { color: var(--wrong); font-weight: 700; }
+  </style>
+</head>
+<body data-root="../" data-step="g-rate">
+<main class="wrap">
+  <header class="page-head" style="padding-bottom:16px">
+    <p class="eyebrow"><a href="../play.html" style="text-decoration:none">Play and Learn</a> · Game 3</p>
+    <h1>The Falling Rate of Profit</h1>
+    <p class="lede">Every capitalist buys machines to beat his rivals, and together they push the rate of profit down. Marx named four forces that push it back up. You hold them as cards. Decade by decade, forecast what each move does, and keep the rate above the line for as long as you can.</p>
+  </header>
+
+  <div class="game">
+    <div>
+      <div class="card">
+        <p class="chart-title">Rate of profit, decade by decade</p>
+        <div class="legend"><span><i style="background:#f2b45a"></i>Rate of profit r</span><span><i style="height:0;border-top:2px dashed #e5574b"></i>The line: 15%</span><span><i style="background:#9fb3c8;height:0;border-top:2px dotted #9fb3c8"></i>Boom decade</span></div>
+        <div id="chart"></div>
+        <p class="chart-title" style="margin-top:12px">One worker-day, in hours of labour</p>
+        <div class="bar" id="bar" role="img" aria-label="One worker-day split into constant capital, variable capital and surplus value"></div>
+        <div class="barlab" id="barlab"></div>
+        <div class="purses">
+          <div>Rate of surplus value<b id="sE">1.00</b><span class="k-s">e = s ÷ v</span></div>
+          <div>Organic composition<b id="sK">2.00</b><span class="k-c">k = c ÷ v</span></div>
+          <div>Rate of profit<b id="sR">33.3%</b><span class="k-price">r = e ÷ (k + 1)</span></div>
+          <div>Reserve army<b id="sRes">100</b>workers without work</div>
+          <div>Employed<b id="sL">1,000</b>workers</div>
+          <div>Mass of surplus value<b id="sS">5,000</b>hours a day</div>
+        </div>
+      </div>
+      <div class="card rules" style="margin-top:18px" id="rules"></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+        <div class="act" id="act">Act I</div>
+        <div class="tally">Right first time <b id="tally">0</b>/<span id="of">0</span></div>
+      </div>
+      <div id="stage"></div>
+    </div>
+  </div>
+</main>
+<script src="../js/site.js"></script>
+<script src="../js/learn.js"></script>
+<script src="../js/econ.js"></script>
+<script>
+(function () {
+if (document.body.dataset.locked) return;
+const $ = id => document.getElementById(id);
+const fm = Econ.fmt;
+
+// ---- pure (tested in node) ----
+// One worker-day, measured in hours of labour (our numbers).
+//   q = constant capital used up per worker-day, n = value of a day's labour power,
+//   d = hours of average labour a worker performs in a day, w = wage actually paid (normally n).
+//   c = q, v = w, s = d − w; e = s/v, k = c/v, r = s/(c + v) = e/(k + 1).
+const TH = 0.15, TARGET = 10;
+const START = { t: 0, q: 10, n: 5, d: 10, R: 100, N: 1100 };
+const DECK = ["mach", "mach", "boom", "wave", "mach", "mach", "boom", "wave", "mach", "mach", "boom", "wave"];
+const DEALS = {
+  mach: { name: "Machinery", dq: 5, dR: 100 },
+  boom: { name: "Boom", dq: 0, prem: 1.2 },
+  wave: { name: "Labour-saving wave", dq: 10, dR: 300 },
+};
+const ORDER = ["I", "W", "C", "F"];
+function measure(q, d, w) {
+  const c = q, v = w, s = d - w;
+  return { c, v, s, e: s / v, k: c / v, r: Econ.fromRatios(s / v, c / v) };
+}
+// A card can be played if unused; the wage card needs a reserve of at least 200 and cannot be played in a boom.
+function canPlay(st, deal, card, used) {
+  if (!card) return { ok: true };
+  if (used[card]) return { ok: false, why: "already played" };
+  if (card === "W" && deal === "boom") return { ok: false, why: "a boom empties the reserve army" };
+  if (card === "W" && st.R < 200) return { ok: false, why: `needs a reserve army of 200; it is ${st.R}` };
+  return { ok: true };
+}
+// One decade: the card is played first, then the deck's card for the decade.
+function decade(st, deal, card) {
+  const n = Object.assign({}, st);
+  n.t = st.t + 1; n.N = st.N + 100; n.card = card || ""; n.deal = deal;
+  if (card === "I") n.d = 12;
+  if (card === "C") n.q = st.q * 0.75;
+  if (card === "F") n.n = 4;
+  const D = DEALS[deal];
+  n.q += D.dq;
+  n.prem = D.prem || 1;
+  n.R = deal === "boom" ? 0 : st.R + D.dR;
+  n.cut = card === "W";
+  n.w = n.n * n.prem * (n.cut ? 0.8 : 1);
+  const m = measure(n.q, n.d, n.w);
+  n.L = n.N - n.R;
+  n.S = n.L * m.s;
+  return Object.assign(n, m);
+}
+function first() { const s = Object.assign({}, START, { deal: "", card: "", prem: 1, cut: false, w: START.n }); s.L = s.N - s.R; const m = measure(s.q, s.d, s.w); s.S = s.L * m.s; return Object.assign(s, m); }
+const dir = (a, b) => Math.abs(a - b) < 1e-9 ? "=" : b > a ? "↑" : "↓";
+function truths(a, b) { return { e: dir(a.e, b.e), k: dir(a.k, b.k), r: dir(a.r, b.r) }; }
+// decades survived: decades in a row (from decade 1) that ended with r at or above the line
+const survived = path => { let n = 0; for (let i = 1; i < path.length; i++) { if (path[i].r >= TH - 1e-9) n++; else break; } return n; };
+// Act III: Hunt's objection (our numbers)
+const HUNT = { d: 10, q0: 20, n0: 5, q1: 25, basket1: 2.5, more: 1.2 };
+const huntV = () => HUNT.basket1 * HUNT.more;                         // 3 hours
+const huntR = () => (HUNT.d - huntV()) / (HUNT.q1 + huntV());         // 7 / 28 = 25%
+// ---- end pure ----
+
+const CARDS = {
+  I: { name: "Intensify labour", eff: "Speed-up and closer supervision: a day's work now counts as 12 hours of average labour instead of 10.", tag: "Permanent", cite: "p. 237" },
+  W: { name: "Wages below value", eff: "With many workers competing for jobs, the wage is pushed 20% below the value of labour power.", tag: "One decade only · needs a reserve of 200", cite: "p. 237" },
+  C: { name: "Cheapen constant capital", eff: "Machines and materials are now made with less labour: the value of the existing stock falls by a quarter.", tag: "Permanent, on the stock you hold now", cite: "p. 237" },
+  F: { name: "Foreign trade", eff: "Cheap imported necessities: the worker's daily goods now take 4 hours to produce, not 5.", tag: "Permanent", cite: "pp. 237–238" },
+};
+const LAB = { e: "Rate of surplus value e", k: "Organic composition k", r: "Rate of profit r" };
+const pc = (r, d = 1) => fm(r * 100, d) + "%";
+let right, asked, fr, fa, act, path, st, used, saved, notes;
+
+function tally() { $("tally").textContent = right; $("of").textContent = asked; }
+function score(ok) { asked++; if (ok) right++; tally(); }
+
+// ---------- left panel ----------
+function draw() {
+  const now = path[path.length - 1];
+  const pts = path.map(p => [p.t, p.r * 100]);
+  const booms = path.filter(p => p.deal === "boom").map(p => ({ x: p.t, color: "#9fb3c8", label: "boom" }));
+  const ymax = Math.max(40, Math.ceil(Math.max(...pts.map(p => p[1])) / 5) * 5);
+  $("chart").innerHTML = Econ.lineSVG([
+    { points: [[0, TH * 100], [12, TH * 100]], color: "#e5574b", dash: "6 5", width: 1.5 },
+    { points: pts, color: "#f2b45a" },
+  ], { xmin: 0, xmax: 12, ymin: 0, ymax, yticks: ymax / 5, yfmt: v => Math.round(v) + "%", height: 240,
+       xticksAt: [0, 2, 4, 6, 8, 10, 12], xfmt: v => v ? "decade " + v : "start", vlines: booms,
+       hbands: [{ y0: 0, y1: TH * 100, color: "#e5574b", opacity: .1 }],
+       dots: [{ x: now.t, y: now.r * 100, color: "#f2b45a", r: 4 }], label: "Rate of profit by decade against the 15% line" });
+  const tot = now.c + now.v + now.s;
+  const seg = (val, col, lab) => `<i style="width:${val / tot * 100}%;background:${col}" title="${lab}: ${fm(val, 2)} hours">${val / tot > .12 ? lab + " " + fm(val, 1) : ""}</i>`;
+  $("bar").innerHTML = seg(now.c, "var(--c)", "c") + seg(now.v, "var(--v)", "v") + seg(now.s, "var(--s)", "s");
+  $("barlab").innerHTML = `<span><span class="swatch c"></span>c ${fm(now.c, 2)}</span><span><span class="swatch v"></span>v ${fm(now.v, 2)}</span><span><span class="swatch s"></span>s ${fm(now.s, 2)}</span><span>working day ${now.d} h</span>`;
+  $("sE").textContent = fm(now.e, 2); $("sK").textContent = fm(now.k, 2); $("sR").textContent = pc(now.r);
+  $("sRes").textContent = fm(now.R); $("sL").textContent = fm(now.L); $("sS").textContent = fm(now.S);
+}
+function rules() {
+  $("rules").innerHTML = `<h3 style="font-size:1.15rem;margin-bottom:4px">The rules of this economy</h3>
+    <p>Everything is measured per worker-day in hours of labour. Constant capital used up <strong>c = q</strong> (starts at 10). The worker's daily goods take <strong>n = 5</strong> hours to produce: that is the value of labour power, and the wage <strong>v</strong> normally equals it. The working day yields <strong>d = 10</strong> hours of labour, so <strong>s = d − v</strong>.</p>
+    <p>Each decade the <strong>accumulation deck</strong> deals one card, in this repeating order: <em>Machinery</em> (q + 5; 100 more workers join the reserve), <em>Machinery</em>, <em>Boom</em> (capital expands without new techniques and hires the whole reserve; with no one waiting for work, wages rise 20% above value for that decade), <em>Labour-saving wave</em> (q + 10; 300 workers displaced into the reserve; wages back to value).</p>
+    <p>The working population grows by 100 a decade. Employed = population − reserve. You hold four cards and may play at most one per decade, before the deal. Your aim: keep <strong>r at or above 15%</strong> for at least <strong>${TARGET} decades</strong>.</p>
+    <p class="muted" style="margin:0;font-size:.85rem">A stated version of Marx's argument as Hunt &amp; Lautzenheiser present it, pp. 236–239. Hunt gives no numbers for it; ours are chosen to make the argument visible.</p>`;
+}
+
+// ---------- Act I: the formula ----------
+function act1() {
+  act = 1; path = [first()]; st = path[0]; draw(); rules();
+  $("act").textContent = "Act I";
+  $("stage").innerHTML = `<div class="event"><p>The capitalist measures his profit against all the capital he advanced, not only the part spent on wages. Marx:</p>
+      <blockquote class="q">“The surplus-value, whatever its origin, is thus a surplus over the advanced total capital. The proportion of this surplus to the total capital is therefore expressed by the fraction s/C, in which C stands for total capital.” <span class="cite">[p. 236]</span></blockquote>
+      <p style="margin-top:12px">One worker-day in our economy: <strong class="k-c">c = 10</strong> hours of means of production used up, <strong class="k-v">v = 5</strong> hours (the value of a day's labour power), <strong class="k-s">s = 5</strong> hours of surplus value.</p></div>
+    <div id="q1"></div><div id="q2"></div><div id="q3"></div><div id="q4"></div><div id="q5"></div><div id="q6"></div>`;
+  Learn.num($("q1"), { label: "The rate of profit", q: "What is the rate of profit, r = s ÷ (c + v)?", answer: 100 / 3, tol: 0.2, unit: "%",
+    misses: [{ when: v => Math.abs(v - 100) < 0.5 || Math.abs(v - 1) < 0.01, fb: "That is s ÷ v, the rate of surplus value. The capitalist divides by all his capital, c + v." },
+             { when: v => Math.abs(v - 50) < 0.5, fb: "That is s ÷ c. Wages are capital advanced too: divide by c + v." },
+             { when: v => Math.abs(v - 0.333) < 0.01, fb: "Right amount, wrong units: answer in percent." }],
+    reveal: "5 ÷ (10 + 5) = 5 ÷ 15 = 33.3%.",
+    fbRight: "5 ÷ 15 = <strong>33.3%</strong>, the first point on the chart.",
+    onSolve: ok => { score(ok); q2(); } });
+  function q2() {
+    Learn.num($("q2"), { label: "Divide through by v", q: "Marx's organic composition of capital is k = c ÷ v, the means of production per unit of wages. What is k here?", answer: 2, tol: 0.001,
+      misses: [{ when: v => Math.abs(v - 0.5) < 0.001, fb: "That is v ÷ c. Organic composition puts constant capital on top." },
+               { when: v => Math.abs(v - 3) < 0.001, fb: "That is k + 1. Just c ÷ v." }],
+      reveal: "10 ÷ 5 = 2.",
+      fbRight: `k = 2 and e = s ÷ v = 1. Dividing top and bottom of s ÷ (c + v) by v gives <strong>r = e ÷ (k + 1)</strong> = 1 ÷ 3 = 33.3% [p. 236]. Same answer, but now you can see the two levers: e on top, k underneath.`,
+      onSolve: ok => { score(ok); q3(); } });
+  }
+  function q3() {
+    Learn.num($("q3"), { label: "Machinery arrives", q: "Competition forces labour-saving machinery on every capitalist: c per worker-day doubles to 20 hours. The working day and the wage do not change. What is r now?", answer: 20, tol: 0.1, unit: "%",
+      misses: [{ when: v => Math.abs(v - 100 / 3) < 0.3, fb: "The surplus value is still 5, but it is now measured against more capital." },
+               { when: v => Math.abs(v - 25) < 0.1, fb: "5 ÷ 20 leaves out the wages. Divide by c + v = 20 + 5." },
+               { when: v => Math.abs(v - 50 / 3) < 0.2, fb: "Only c doubled. v is still 5, so c + v = 25." }],
+      reveal: "k = 20 ÷ 5 = 4, e = 1: r = 1 ÷ (4 + 1) = 20%.",
+      fbRight: "r = 5 ÷ 25 = 1 ÷ (4 + 1) = <strong>20%</strong>. The organic composition rose from 2 to 4 and the rate fell from 33.3% to 20%.",
+      onSolve: ok => { score(ok); q4(); } });
+  }
+  function q4() {
+    Learn.mcq($("q4"), { label: "Why it fell", q: "The workers work just as long for the same wage. Why did the rate of profit fall?",
+      choices: [
+        { ok: true, t: "Only variable capital creates surplus value; the same surplus value is now spread over a larger total capital.",
+          fb: "Hunt: if the rate of surplus value stays the same while the organic composition rises, “the surplus value created by a given quantity of labor power would have to be spread over a larger quantity of total capital” [p. 236]." },
+        { t: "Machines create less value than workers do, so total value falls.",
+          fb: "Machines create no new value at all in Marx's account; they pass on their own value, c, unchanged. The surplus value is still 5." },
+        { t: "The workers are exploited less.",
+          fb: "e = s ÷ v is still 5 ÷ 5 = 1. Exploitation is unchanged; what changed is the denominator." },
+        { t: "Competition forced prices below values.",
+          fb: "Everything here sells at its value. The fall comes from c rising relative to v, not from prices." } ],
+      onSolve: ok => { score(ok); q5(); } });
+  }
+  function q5() {
+    Learn.num($("q5"), { label: "Rate is not mass", q: "Before the machines, 1,000 workers were employed, each yielding s = 5 hours a day. Capital has grown so fast that, even with the new machines, 1,400 are now employed, each still yielding 5. What is the total surplus value per day now?", answer: 7000, tol: 0.5, unit: "hours",
+      misses: [{ when: v => Math.abs(v - 5000) < 1, fb: "That was the total before. Count the workers employed now." },
+               { when: v => Math.abs(v - 1400) < 1, fb: "That is the number of workers. Each yields 5 hours." }],
+      reveal: "1,400 × 5 = 7,000 hours a day, against 1,000 × 5 = 5,000 before.",
+      fbRight: "1,400 × 5 = <strong>7,000</strong>, up from 5,000. The rate fell from 33.3% to 20% while the mass of surplus value rose by 40%.",
+      onSolve: ok => { score(ok); q6(); } });
+  }
+  function q6() {
+    Learn.mcq($("q6"), { label: "What Marx did not say", q: "Which of these did Marx hold about a falling rate of profit?",
+      choices: [
+        { ok: true, t: "Total profit would generally go on rising even while the rate fell.",
+          fb: "Hunt: a falling rate did not mean a fall in total profit or in the profit share, and Marx believed total profit generally would increase even when the rate was falling [p. 237]. Hunt adds in a note that the opposite claims are “frequently and erroneously attributed to Marx.”" },
+        { t: "Total profit must fall, so capitalists would soon have nothing to live on.",
+          fb: "You just computed the opposite: 5,000 rose to 7,000. Total profit depends on the rate and on the quantity of capital [p. 237]." },
+        { t: "The profit share of total output must fall.",
+          fb: "Hunt lists this among the claims wrongly attributed to Marx [p. 237, note 82]." },
+        { t: "The rate falls in every year, without exception.",
+          fb: "That is what Act II will test. Marx called the fall a “tendency,” and named forces that push the other way." } ],
+      onSolve: ok => { score(ok);
+        $("q6").insertAdjacentHTML("afterend", `<p style="margin-top:14px">Now the formula is yours. Next, the economy runs for a century and you hold Marx's counteracting influences.</p><button class="btn primary" id="go2">Act II: the cards</button>`);
+        $("go2").onclick = act2; } });
+  }
+}
+
+// ---------- Act II: the card game ----------
+function act2() {
+  act = 2; path = [first()]; st = path[0]; used = {}; fr = 0; fa = 0; notes = {};
+  saved = { right, asked };
+  draw();
+  $("act").textContent = "Act II";
+  $("stage").innerHTML = `<div class="event"><p>Marx thought capitalists' efforts to raise the rate of surplus value must hit practical limits. Then:</p>
+      <blockquote class="q">“the gradual growth of constant capital in relation to variable capital must necessarily lead to a gradual fall of the general rate of profit.” <span class="cite">[p. 237]</span></blockquote>
+      <p style="margin-top:12px">But when capitalists feel the pressure, they fight back. Marx listed five “counteracting influences”; Hunt counts four, because two are the same [p. 237]. They are your cards.</p></div>
+    <div class="hand">${ORDER.map(k => cardHTML(k, false, false)).join("")}</div>
+    <p>Read the rules on the left. The deck is face up, so you can plan. Each decade, choose your card, forecast, then play.</p>
+    <button class="btn primary" id="beg">Decade 1</button>`;
+  $("beg").onclick = turn;
+}
+function cardHTML(k, sel, dis, why) {
+  const c = CARDS[k];
+  return `<button type="button" class="pcard${sel ? " on" : ""}${used && used[k] ? " used" : ""}" data-c="${k}" ${dis ? "disabled" : ""}>
+    <b>${c.name}</b><span class="eff">${c.eff}</span><span class="tag2">${c.tag} · ${c.cite}</span>${why ? `<span class="eff" style="color:var(--wrong)">Not now: ${why}.</span>` : ""}</button>`;
+}
+function declog() {
+  const rows = path.slice(1).map(p => `<span class="${p.r < TH - 1e-9 ? "low" : ""}">${p.t}: ${pc(p.r)}${p.card ? " (" + CARDS[p.card].name.split(" ")[0] + ")" : ""}</span>`);
+  return rows.length ? `<p class="declog"><strong>Rate after each decade:</strong> ${rows.join("")}</p>` : "";
+}
+function turn() {
+  const t = st.t + 1, deal = DECK[st.t], D = DEALS[deal];
+  $("act").textContent = `Act II · decade ${t}`;
+  const left = ORDER.filter(k => !used[k]);
+  $("stage").innerHTML = `${declog()}
+    <div class="deal"><span class="face">${D.name}</span><p>${dealText(deal)} ${t < DECK.length ? `Next: ${DEALS[DECK[t]].name}.` : ""}</p></div>
+    <p style="margin:6px 0 0"><strong>Decade ${t}.</strong> r is now ${pc(st.r)}; reserve army ${fm(st.R)}. Play a card, or hold.</p>
+    <div class="hand">${left.map(k => { const p = canPlay(st, deal, k, used); return cardHTML(k, false, !p.ok, p.ok ? "" : p.why); }).join("")}</div>
+    <button type="button" class="btn small nocard" id="hold">Hold my cards this decade</button>
+    <div id="fc"></div>`;
+  let card = null;
+  const pickIt = k => {
+    card = k;
+    $("stage").querySelectorAll(".pcard").forEach(b => b.classList.toggle("on", b.dataset.c === k));
+    $("hold").classList.toggle("primary", k === "");
+    forecast(t, deal, k);
+  };
+  $("stage").querySelectorAll(".pcard").forEach(b => b.onclick = () => pickIt(b.dataset.c));
+  $("hold").onclick = () => pickIt("");
+}
+function dealText(deal) {
+  if (deal === "mach") return "Labour-saving machinery: q + 5 hours; 100 more workers end up in the reserve army.";
+  if (deal === "boom") return "Capital expands with the old techniques and hires the whole reserve army. With no one waiting for work, wages rise 20% above the value of labour power.";
+  return "After the boom's high wages, capitalists install a wave of labour-saving machines: q + 10 hours; 300 workers displaced into the reserve; wages fall back to value.";
+}
+function forecast(t, deal, card) {
+  $("fc").innerHTML = `<p style="margin:12px 0 0"><strong>Forecast for the end of decade ${t}</strong>${card ? ` with <em>${CARDS[card].name}</em>` : ", holding your cards"}: compared with now, what happens to each?</p>
+    <table class="pred">${["e", "k", "r"].map(k => `<tr data-k="${k}"><td>${LAB[k]}</td>
+      <td><div class="opts">${["↑", "=", "↓"].map(d => `<button type="button" data-d="${d}" aria-label="${LAB[k]}: ${d === "↑" ? "rises" : d === "↓" ? "falls" : "stays the same"}">${d}</button>`).join("")}</div></td>
+      <td class="mark"></td></tr><tr class="hidden" data-w="${k}"><td colspan="3" class="why"></td></tr>`).join("")}</table>
+    <button class="btn primary" id="adv" disabled>Play out decade ${t}</button><div id="post"></div>`;
+  const choice = {};
+  $("fc").querySelectorAll("tr[data-k]").forEach(tr => tr.querySelectorAll("button").forEach(b => b.onclick = () => {
+    choice[tr.dataset.k] = b.dataset.d;
+    tr.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    $("adv").disabled = Object.keys(choice).length < 3;
+  }));
+  $("adv").onclick = () => resolve(deal, card, choice);
+}
+function why(a, b) {
+  const wNote = [];
+  if (b.card === "I") wNote.push("Intensified labour: the day now yields 12 hours of average labour.");
+  if (b.card === "F") wNote.push("Cheaper imported necessities: the value of labour power falls from 5 to 4 hours.");
+  if (b.cut) wNote.push(`Wages pushed 20% below value: v = 0.8 × ${b.n} = ${fm(b.w, 2)}.`);
+  if (b.deal === "boom") wNote.push(`The boom empties the reserve army; wages are bid up 20% above value: v = 1.2 × ${b.n} = ${fm(b.w, 2)}.`);
+  if (b.deal !== "boom" && !b.cut && (a.prem > 1 || a.cut)) wNote.push(`Wages are back at the value of labour power: v = ${fm(b.w, 2)}.`);
+  if (!wNote.length) wNote.push("Nothing changed the working day or the wage.");
+  const qNote = [];
+  if (b.card === "C") qNote.push(`The stock of ${fm(a.q, 2)} is revalued a quarter lower, to ${fm(a.q * 0.75, 2)}.`);
+  if (DEALS[b.deal].dq) qNote.push(`${DEALS[b.deal].name} adds ${DEALS[b.deal].dq} hours of constant capital.`);
+  else qNote.push("The boom adds workers, not new machines per worker.");
+  return {
+    e: `${wNote.join(" ")} e = (${b.d} − ${fm(b.w, 2)}) ÷ ${fm(b.w, 2)} = ${fm(b.e, 2)}, was ${fm(a.e, 2)}.`,
+    k: `${qNote.join(" ")} k = ${fm(b.c, 2)} ÷ ${fm(b.v, 2)} = ${fm(b.k, 2)}, was ${fm(a.k, 2)}.${b.w !== a.w ? " Note that v changed too." : ""}`,
+    r: `r = ${fm(b.e, 2)} ÷ (${fm(b.k, 2)} + 1) = <strong>${pc(b.r)}</strong>, was ${pc(a.r)}. ${b.r >= TH - 1e-9 ? "At or above the 15% line." : "<strong style=\"color:var(--wrong)\">Below the 15% line.</strong>"}`,
+  };
+}
+function resolve(deal, card, choice) {
+  const a = st, b = decade(st, deal, card), T = truths(a, b), W = why(a, b);
+  let got = 0;
+  ["e", "k", "r"].forEach(k => {
+    const tr = $("fc").querySelector(`tr[data-k="${k}"]`), ok = choice[k] === T[k];
+    if (ok) got++;
+    tr.querySelector(".mark").innerHTML = ok ? `<span style="color:var(--right)">✓</span>` : `<span style="color:var(--wrong)">✗</span>`;
+    tr.querySelectorAll("button").forEach(x => { x.disabled = true; if (x.dataset.d === T[k]) x.classList.add("correct"); });
+    const w = $("fc").querySelector(`tr[data-w="${k}"]`);
+    w.classList.remove("hidden");
+    w.querySelector("td").innerHTML = (ok ? "" : `<strong style="color:var(--wrong)">It ${T[k] === "↑" ? "rose" : T[k] === "↓" ? "fell" : "stayed the same"}.</strong> `) + W[k];
+  });
+  right += got; asked += 3; fr += got; fa += 3; tally();
+  if (card) used[card] = true;
+  st = b; path.push(b); draw();
+  $("stage").querySelectorAll(".pcard, #hold").forEach(x => x.disabled = true);
+  const over = b.r < TH - 1e-9 || b.t >= DECK.length;
+  let box = `<div id="note"></div>`;
+  $("adv").outerHTML = box;
+  const go = () => { $("post").innerHTML = `<button class="btn primary" style="margin-top:12px" id="next">${over ? "End of Act II" : `Decade ${b.t + 1}`}</button>`; $("next").onclick = over ? endAct2 : turn; };
+  if (deal === "boom" && !notes.boom) { notes.boom = 1; return boomQ(b, go); }
+  if (deal === "wave" && !notes.wave) { notes.wave = 1; return waveQ(b, go); }
+  go();
+}
+function boomQ(b, go) {
+  Learn.mcq($("note"), { label: "The boom", q: `In the boom, k fell (machines per unit of wages went down), yet r fell too, to ${pc(b.r)}. Why?`,
+    choices: [
+      { ok: true, t: "Hiring the whole reserve army let workers push wages above the value of labour power: v rose and s fell, so e fell further than k did.",
+        fb: "Hunt: “a boom period would create such a sharp increase in the demand for labor that the ranks of the reserve would be quickly depleted. When this happened, the capitalist would find that he had to pay higher wages to get enough labor” [p. 239]." },
+      { t: "The boom destroyed part of the constant capital.",
+        fb: "No capital was destroyed: c is unchanged. Look at what happened to v." },
+      { t: "Booms always lower the rate of profit, because prices fall when output rises.",
+        fb: "Everything still sells at its value here. The change is in the wage." },
+      { t: "The workers worked fewer hours.",
+        fb: "d did not change. They were paid more for the same day." } ],
+    onSolve: ok => { score(ok); go(); } });
+}
+function waveQ(b, go) {
+  Learn.mcq($("note"), { label: "After the boom", q: `High wages, then a wave of labour-saving machines: the reserve army jumped to ${fm(b.R)}. What part does this play in Marx's account of wages?`,
+    choices: [
+      { ok: true, t: "Machines displace workers into a reserve army whose competition for jobs holds wages near the value of labour power. Accumulation itself, not population growth, does this.",
+        fb: "Marx rejected Malthus's population law: “Every special historic mode of production has its own special laws of population historically valid within its limits alone” [p. 238]. Hunt quotes him: the surplus labouring population “forms a disposable industrial reserve army, that belongs to capital quite as absolutely as if the latter had bred it at its own cost” [p. 239]." },
+      { t: "Workers had too many children during the boom, as Malthus predicted.",
+        fb: "Marx “totally rejected Malthus's principle of population” [p. 238]. The 300 came out of jobs, displaced by machines." },
+      { t: "The reserve army is a temporary accident that a growing economy soon removes.",
+        fb: "In Marx it is “a necessary product of accumulation” [p. 239]: every round of mechanization recreates it." },
+      { t: "Machines raise wages, because each worker produces more.",
+        fb: "Here the wage fell back from above value to value. The displaced workers are what pressed it down." } ],
+    onSolve: ok => { score(ok); go(); } });
+}
+function endAct2() {
+  const n = survived(path), need = Math.ceil(fa * 0.7), pass = n >= TARGET && fr >= need;
+  $("act").textContent = "Act II · over";
+  const last = path[path.length - 1];
+  let msg;
+  if (pass) msg = `You held the rate at or above 15% for <strong>${n} decades</strong>, and forecast ${fr} of ${fa} moves right first time. In decade ${last.t} it fell to ${pc(last.r)} all the same.`;
+  else if (n < TARGET) msg = `The rate fell below 15% in decade ${n + 1}: you held it for ${n} decades, and ${TARGET} are needed. Two hints. <em>Wages below value</em> lasts one decade only, so it is worth most at the very end. <em>Cheapen constant capital</em> takes a quarter off the stock you hold when you play it, so it saves more once the stock is large.`;
+  else msg = `You held the rate for ${n} decades, but forecast only ${fr} of ${fa} moves right first time; ${need} are needed. Every forecast follows from three formulas: e = (d − v) ÷ v, k = c ÷ v, r = e ÷ (k + 1). Find which of d, v and c the card and the deal change.`;
+  $("stage").innerHTML = `${declog()}<h2 style="font-size:1.6rem">${pass ? "Held, then lost" : "Not yet"}</h2><p>${msg}</p>
+    <div id="deb"></div>${pass ? "" : `<button class="btn primary" id="again2">Replay Act II</button>`}`;
+  if (!pass) { $("again2").onclick = () => { right = saved.right; asked = saved.asked; tally(); act2(); }; return; }
+  debrief2();
+}
+function debrief2() {
+  const host = $("deb"), q1 = document.createElement("div"), q2 = document.createElement("div"), tail = document.createElement("div");
+  host.append(q1, q2, tail);
+  const p0 = path[0], pn = path[path.length - 1];
+  Learn.mcq(q1, { label: "What kind of law?", q: "However well you play, the rate falls below 15% by decade 11. Yet for long stretches it rose. What did Marx call this kind of law?",
+    choices: [
+      { ok: true, t: "A tendency: a force that works all the time but can be held off, even reversed, for long periods by counteracting influences.",
+        fb: "The fall does “not manifest itself in an absolute form, but rather as a tendency toward a progressive fall” [p. 237]. Hunt: it was “not an empirical prediction” but a device for sorting the forces that pull the actual rate in opposite directions [p. 238]." },
+      { t: "An iron law: the rate falls every single year.",
+        fb: "Your chart has decades where r rose. Marx said its effects become pronounced “only under certain circumstances and only after long periods” [p. 238]." },
+      { t: "A forecast that profits would vanish within a decade.",
+        fb: "Marx gave no date. Hunt stresses it was not an empirical prediction [p. 238]." },
+      { t: "A law of nature, like Ricardo's diminishing returns on land.",
+        fb: "Ricardo's fall came from the soil. Marx's comes from the way capitalists compete: replacing workers with machines [pp. 235–237]." } ],
+    onSolve: ok => { score(ok);
+      Learn.mcq(q2, { label: "And the mass?", q: `The rate went from ${pc(p0.r)} to ${pc(pn.r)}. The mass of surplus value went from ${fm(p0.S)} to ${fm(pn.S)} hours a day. How can both be true?`,
+        choices: [
+          { ok: true, t: "Total profit depends on the rate and on the quantity of capital; capital and employment grew faster than the rate fell.",
+            fb: `Employment rose from ${fm(p0.L)} to ${fm(pn.L)}. Hunt: total profit “depended on both the rate of profit and the total quantity of capital,” and Marx expected it to rise even as the rate fell [p. 237].` },
+          { t: "It cannot: one of the numbers must be wrong.",
+            fb: "Check the panel: the rate is per unit of capital; the mass is the total." },
+          { t: "Foreign trade brought surplus value in from abroad.",
+            fb: "Nothing comes in from abroad in these rules except cheaper necessities, which lower v." },
+          { t: "Because the reserve army produces surplus value too.",
+            fb: "Only employed labour creates surplus value. The reserve army produces nothing; it holds wages down." } ],
+        onSolve: ok2 => { score(ok2);
+          tail.innerHTML = `<div class="event"><p>Look at how your cards worked. Two of them, intensified labour and wages below value, raise profits at the worker's direct expense. Foreign trade cheapens what workers buy. Only one, cheapening constant capital, touches the machines. Marx's counteracting influences are mostly ways of raising the rate of surplus value.</p></div>
+            <button class="btn primary" id="go3">Act III: Hunt's objection</button>`;
+          $("go3").onclick = act3; } }); } });
+}
+
+// ---------- Act III: Hunt's objection ----------
+function act3() {
+  act = 3;
+  $("act").textContent = "Act III";
+  const H = HUNT;
+  $("stage").innerHTML = `<div class="event"><p>Hunt thinks Marx left something out. In Act II, new machines raised k and did nothing else. But machines change how <em>everything</em> is made, including the goods workers buy. Hunt:</p>
+      <blockquote class="q">“the most glaring deficiency in Marx's analysis of this tendency was his failure to discuss the relationship between the rate of surplus value and the organic composition of capital.” <span class="cite">[p. 238]</span></blockquote>
+      <p style="margin-top:12px">Test it. A worker-day before: <strong class="k-c">c = ${H.q0}</strong>, <strong class="k-v">v = ${H.n0}</strong>, <strong class="k-s">s = 5</strong>, so k = 4 and r = 20%. A new technique raises c to <strong>${H.q1}</strong> hours. The same technique doubles productivity in making wage goods, so the basket a worker used to buy, which took 5 hours, now takes <strong>${H.basket1}</strong>. Workers win a bigger basket: <strong>${H.more} of the old baskets</strong>, a 20% rise in real wages. The working day stays at ${H.d} hours.</p></div>
+    <div id="h1"></div><div id="h2"></div><div id="h3"></div><div id="h4"></div><div id="fin"></div>`;
+  Learn.num($("h1"), { label: "The new value of labour power", q: "How many hours of labour does the worker's new, bigger basket take to produce? That is the new v.", answer: huntV(), tol: 0.01, unit: "hours",
+    misses: [{ when: v => Math.abs(v - 2.5) < 0.01, fb: "2.5 hours buys the old basket. The workers now get 1.2 of them." },
+             { when: v => Math.abs(v - 6) < 0.01, fb: "That prices the bigger basket at the old cost of 5 hours. Wage goods now take half the labour." },
+             { when: v => Math.abs(v - 5) < 0.01, fb: "The wage in goods went up, but each good takes less labour. Compute 1.2 × 2.5." }],
+    reveal: "1.2 × 2.5 = 3 hours.",
+    fbRight: "1.2 × 2.5 = <strong>3 hours</strong>. Workers are better off in goods, yet v fell from 5 to 3.",
+    onSolve: ok => { score(ok); h2(); } });
+  function h2() {
+    Learn.num($("h2"), { label: "The new rate of profit", q: `With c = ${H.q1}, v = 3 and a ${H.d}-hour day, what is r?`, answer: huntR() * 100, tol: 0.1, unit: "%",
+      misses: [{ when: v => Math.abs(v - 28) < 0.1, fb: "7 ÷ 25 leaves out the wages. Divide by c + v." },
+               { when: v => Math.abs(v - 20) < 0.1, fb: "That was r before. Find s first: 10 − 3." },
+               { when: v => Math.abs(v - 500 / 28) < 0.2, fb: "s is no longer 5. The day is 10 hours and v is now 3." }],
+      reveal: "s = 10 − 3 = 7; r = 7 ÷ (25 + 3) = 25%.",
+      fbRight: `s = 7, so e = 7 ÷ 3 = 2.33 and k = 25 ÷ 3 = 8.33. r = 2.33 ÷ (8.33 + 1) = <strong>25%</strong>. The organic composition more than doubled, real wages rose 20%, and the rate of profit <em>rose</em> from 20% to 25%.`,
+      onSolve: ok => { score(ok); h3(); } });
+  }
+  function h3() {
+    Learn.mcq($("h3"), { label: "What it shows", q: "What does this example show about Marx's tendency?",
+      choices: [
+        { ok: true, t: "The same technical change that raises k can raise e by more, so it can raise the rate of profit while real wages rise.",
+          fb: "Hunt: with technical change, efficiency in producing workers' goods “could permit a simultaneous increase in the real wages of workers and an increase in the rate of surplus value. Thus, the change in the organic composition of capital could create its own counteracting influence, which might even be powerful enough to result in an increase in the rate of profit” [p. 238]." },
+        { t: "That Marx's formula r = e ÷ (k + 1) is wrong.",
+          fb: "The formula held exactly: 2.33 ÷ 9.33 = 25%. Hunt's objection is to treating k and e as if they moved independently." },
+        { t: "That workers gain nothing from new machinery.",
+          fb: "In this example their real wage rose 20%, and they were still exploited more: e went from 1 to 2.33." },
+        { t: "That the rate of profit can only rise if wages fall below value.",
+          fb: "Wages here are at value and real wages rose. The rate rose because v fell in hours while the basket grew." } ],
+      onSolve: ok => { score(ok); h4(); } });
+  }
+  function h4() {
+    Learn.mcq($("h4"), { label: "A second doubt", q: "The physical mass of machines per worker has grown enormously since Marx wrote. Why, on Hunt's account, might the organic composition k have risen only a little?",
+      choices: [
+        { ok: true, t: "Much technical change has cheapened the elements of constant capital: capital-saving innovations keep the value of the machines from growing as fast as their mass.",
+          fb: "Hunt: much twentieth-century technical change has “cheapened the elements of constant capital,” what economists call “capital saving” innovations, so k may not have increased much “even though the physical mass of capital goods has undoubtedly increased enormously” [p. 238]. That is your card C, played over and over." },
+        { t: "Wages have fallen below the value of labour power for a century.",
+          fb: "Hunt makes no such claim; and a lower v would raise k, not hold it down." },
+        { t: "Machines wear out faster than they used to.",
+          fb: "Hunt's point is about the value of the machines, not their lifetime." },
+        { t: "Foreign trade has replaced machinery.",
+          fb: "Foreign trade cheapens wage goods. Hunt's point here is about the cost of the machines themselves." } ],
+      onSolve: ok => { score(ok); finish(); } });
+  }
+  function finish() {
+    $("fin").innerHTML = `<h2 style="font-size:1.6rem;margin-top:22px">What you should be able to say</h2>
+      <ol><li><strong>The formula:</strong> r = s ÷ (c + v) = e ÷ (k + 1). A higher rate of surplus value raises r; a higher organic composition lowers it [p. 236].</li>
+        <li><strong>The tendency:</strong> competition forces labour-saving machinery, so k rises; with e held steady, r falls. Total profit can still rise [p. 237].</li>
+        <li><strong>The counteracting influences:</strong> intensified labour, wages below value, cheaper constant capital, foreign trade [p. 237]. They hold off the fall for long periods, which is why it is a tendency and not a prediction [p. 238].</li>
+        <li><strong>The reserve army:</strong> a boom drains it and wages rise; capitalists mechanize; displaced workers refill it and wages fall back [pp. 238–239].</li>
+        <li><strong>Hunt's objection:</strong> the same technical change can cheapen wage goods, raise e, and even raise r while real wages rise [p. 238].</li></ol>
+      <p><strong>For the course question.</strong> Each capitalist buys machines to survive competition, which Marx said makes the laws of capital felt as “external coercive laws” [p. 235]. Together they push down the rate they all live on. Their ways of pushing it back up, longer and harder days and lower wages, are taken from the workers. The conflict here is double: capitalist against capitalist, and capital against labour.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn primary" href="schemes.html">Next: Two Departments →</a><button class="btn" id="replayAll">Play again from Act I</button></div>`;
+    Ledger.complete("g-rate", { right, asked });
+    $("replayAll").onclick = start;
+    Learn.open($("fin"), true);
+  }
+}
+
+function start() { right = 0; asked = 0; tally(); act1(); }
+start();
+})();
+</script>
+</body>
+</html>

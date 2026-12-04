@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Price of Production</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Pinyon+Script&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .game { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+    @media (max-width: 960px) { .game { grid-template-columns: minmax(0, 1fr); } }
+    .act { font: 400 2.6rem/1 var(--f-script); color: var(--accent); }
+    .event { padding: 12px 16px; background: var(--paper-2); border-left: 3px solid var(--accent); border-radius: 6px; margin: 10px 0; }
+    .event p:last-child { margin-bottom: 0; }
+    .rules { font-size: .92rem; }
+    .rules p { margin-bottom: .6em; }
+    .tally { font: 700 1rem var(--f-display); color: var(--ink-soft); text-align: right; }
+    .tally b { color: var(--accent); font-size: 1.3rem; }
+    .card-title { font: 700 .78rem var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 6px; }
+    .bars .bar { fill: var(--price); }
+    .bars .bar.hit { fill: var(--right); }
+    .bars .axis { stroke: var(--rule); }
+    .bars .avg { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 5; }
+    .bars text { fill: var(--ink-soft); font-size: 13px; text-anchor: middle; }
+    .bars .val { fill: var(--ink); font-weight: 700; }
+    .inds { display: grid; gap: 6px; margin-top: 8px; }
+    .ind { display: grid; grid-template-columns: 2.2em 1fr 1fr 1fr auto; gap: 6px 10px; align-items: center; padding: 6px 8px; background: var(--paper-2); border: 1px solid var(--rule); border-radius: 6px; font-size: .88rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+    .ind .nm { font: 700 1.2rem var(--f-display); color: var(--ink); }
+    .ind b { display: block; font: 700 1.1rem var(--f-display); color: var(--ink); }
+    .ind .mv { display: flex; gap: 4px; }
+    .ind .mv button { min-width: 38px; height: 34px; border-radius: 7px; border: 1.5px solid var(--rule); background: var(--paper); color: var(--ink); font: 700 .85rem var(--f-body); cursor: pointer; }
+    .ind .mv button:hover:not(:disabled) { border-color: var(--accent); }
+    .ind .mv button:disabled { opacity: .35; cursor: default; }
+    @media (max-width: 560px) { .ind { grid-template-columns: 2.2em 1fr 1fr 1fr; } .ind .mv { grid-column: 1 / -1; justify-content: flex-end; } }
+    .pool { margin-top: 8px; font-size: .92rem; color: var(--ink-soft); }
+    .pool b { font: 700 1.2rem var(--f-display); color: var(--price); }
+    .t91 { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .88rem; }
+    .t91 th, .t91 td { padding: 5px 6px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
+    .t91 th:first-child, .t91 td:first-child { text-align: left; }
+    .t91 th { font-family: var(--f-display); color: var(--ink-soft); }
+    .t91 tr.tot td { font-weight: 700; border-top: 1.5px solid var(--ink-soft); }
+    .t91 .q { color: var(--rule); }
+    .pred { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    .pred td { padding: 7px 4px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+    .pred .opts { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+    .pred .opts button { min-width: 64px; height: 36px; border-radius: 8px; border: 1.5px solid var(--rule); background: var(--paper-2); color: var(--ink); font: 700 .9rem var(--f-body); cursor: pointer; }
+    .pred .opts button:hover:not(:disabled) { border-color: var(--accent); }
+    .pred .opts button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .pred .opts button.correct { outline: 2px solid var(--right); outline-offset: 1px; }
+    .pred .opts button:disabled { cursor: default; }
+    .pred .mark { width: 26px; text-align: center; font-weight: 700; }
+    .pred .why { font-size: .9rem; color: var(--ink-soft); padding-top: 0; }
+    .fill { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 6px 0 10px; }
+    .fill label { display: flex; align-items: center; gap: 6px; font: 700 1.05rem var(--f-display); }
+    .fill input { width: 5.2em; }
+    .fill .fm { width: 1em; font-weight: 700; }
+  </style>
+</head>
+<body data-root="../" data-step="g-price">
+<main class="wrap">
+  <header class="page-head" style="padding-bottom:16px">
+    <p class="eyebrow"><a href="../play.html" style="text-decoration:none">Play and Learn</a> · Game 2</p>
+    <h1>The Price of Production</h1>
+    <p class="lede">Five industries, each employing 100 of capital: Marx's own numbers. At prices equal to values, their profit rates run from 5% to 40%. No capitalist will put up with that. Move the capital as they would, until every rate is the same, and see where prices end up and whose surplus value pays for whose profit.</p>
+  </header>
+
+  <div class="game">
+    <div>
+      <div class="card">
+        <p class="card-title">The capital board: rate of profit in each industry</p>
+        <div id="chart"></div>
+        <div class="inds" id="inds"></div>
+        <div class="pool" id="pool"></div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <p class="card-title" id="tTitle">Marx's table</p>
+        <div class="table-scroll" id="table"></div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h3 style="font-size:1.15rem;margin-bottom:6px">The rules of this board</h3>
+        <div class="rules">
+          <p><strong>Each industry</strong> starts with 100 of capital: <span class="k-c">c</span> constant capital plus <span class="k-v">v</span> variable capital. Only <span class="k-c">cu</span>, the part of c used up this year, passes into this year's product.</p>
+          <p><strong>Cost of production</strong> = cu + v. <strong>Value</strong> = cu + v + <span class="k-s">s</span>. Surplus value s equals v in every industry: the rate of surplus value is 100%.</p>
+          <p><strong>Rate of profit</strong> = (<span class="k-price">price</span> − cost) ÷ capital. All figures are for the output of each 100 of capital, as in Marx's tables.</p>
+          <p><strong>Moving capital.</strong> Each unit of capital that leaves an industry makes its output scarcer and raises its price by 1; each unit that enters lowers it by 1. Capital withdrawn waits in a pool until you put it somewhere.</p>
+          <p class="muted" style="margin:0;font-size:.85rem">The five industries and their c, v, cu and s are Marx's (<em>Capital</em>, vol. III), as Hunt &amp; Lautzenheiser rearrange them in Tables 9.1 and 9.2, pp. 229–230. The rule for moving capital (1 of price per unit of capital) is ours, chosen so that the board settles exactly on Marx's prices.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+        <div class="act" id="act">Act I</div>
+        <div class="tally">Right first time <b id="tally">0</b>/<span id="of">0</span></div>
+      </div>
+      <div id="stage"></div>
+    </div>
+  </div>
+</main>
+<script src="../js/site.js"></script>
+<script src="../js/learn.js"></script>
+<script src="../js/econ.js"></script>
+<script>
+(function () {
+if (document.body.dataset.locked) return;
+const $ = id => document.getElementById(id);
+const fm = Econ.fmt;
+
+// ---- pure (tested in node) ----
+const TR = Econ.transform();                     // Marx's Tables 9.1 and 9.2
+const ROWS = TR.rows, R = TR.R;                  // R = 110 / 500 = 22%
+const STEP = 1, KMIN = 50, KMAX = 150;           // ours: 1 of price per unit of capital moved
+const r6 = x => Math.round(x * 1e6) / 1e6;
+const priceAt = (i, K) => ROWS[i].value - STEP * (K - 100);
+const rateAt = (i, K) => (priceAt(i, K) - ROWS[i].cost) / 100;
+const TARGET = ROWS.map(r => Math.round(100 - r.deviation / STEP));   // 98, 108, 118, 93, 83
+const rates = Ks => Ks.map((K, i) => rateAt(i, K));
+const spread = Ks => { const rs = rates(Ks); return r6(Math.max(...rs) - Math.min(...rs)); };
+const equalized = (Ks, pool) => pool === 0 && Ks.every((K, i) => Math.abs(rateAt(i, K) - R) < 1e-9);
+function move(Ks, pool, i, d) {                  // d < 0 withdraws into the pool, d > 0 invests from it
+  const K = Ks[i] + d;
+  if (K < KMIN || K > KMAX || pool - d < 0) return null;
+  const out = Ks.slice(); out[i] = K; return { Ks: out, pool: pool - d };
+}
+const above = i => ROWS[i].deviation > 0;        // price of production above value?
+const AVG_K = ROWS.reduce((a, r) => a + r.c, 0) / ROWS.reduce((a, r) => a + r.v, 0);   // 390 / 110
+const realized = i => ROWS[i].profit / ROWS[i].v; // profit realized per unit of v
+// Act III illustration (ours): industry I buys its used-up means of production 10% above their value
+const inputCost = (i, markup) => ROWS[i].cu * (1 + markup) + ROWS[i].v;
+const inputRate = (i, markup) => (ROWS[i].price - inputCost(i, markup)) / 100;
+// ---- end pure ----
+
+let right = 0, asked = 0, Ks, pool, live = false, shown, showAvg, onSettle = null, moves = 0;
+function tally() { $("tally").textContent = right; $("of").textContent = asked; }
+const count = first => { asked++; if (first) right++; tally(); };
+const pc = x => fm(x * 100, Math.abs(x * 100 - Math.round(x * 100)) < 1e-9 ? 0 : 1) + "%";
+const n2 = x => +x.toFixed(2);
+const sg = x => (x > 0 ? "+" : x < 0 ? "−" : "") + fm(Math.abs(x));
+
+// ---------- the board ----------
+function drawChart() {
+  const W = 560, H = 230, L = 44, B = 30, T = 14, ymax = 45;
+  const X = i => L + 16 + i * (W - L - 32) / 5, bw = (W - L - 32) / 5 - 22;
+  const Y = v => H - B - v / ymax * (H - B - T);
+  let s = `<svg class="chart bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="Rate of profit in each of the five industries">`;
+  [0, 10, 20, 30, 40].forEach(v => { s += `<line class="axis" x1="${L}" x2="${W - 8}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 18}" y="${Y(v) + 4}">${v}%</text>`; });
+  const rs = rates(Ks);
+  ROWS.forEach((r, i) => {
+    const v = shown.has("rate") ? Math.max(0, rs[i] * 100) : 0;
+    s += `<rect class="bar${shown.has("rate") && Math.abs(rs[i] - R) < 1e-9 && showAvg ? " hit" : ""}" x="${X(i)}" y="${Y(v)}" width="${bw}" height="${Y(0) - Y(v)}"/>`;
+    s += `<text class="val" x="${X(i) + bw / 2}" y="${Y(v) - 6}">${shown.has("rate") ? pc(rs[i]) : "?"}</text><text x="${X(i) + bw / 2}" y="${H - 10}">${r.name}</text>`;
+  });
+  if (showAvg) s += `<line class="avg" x1="${L}" x2="${W - 8}" y1="${Y(R * 100)}" y2="${Y(R * 100)}"/><text x="${W - 30}" y="${Y(R * 100) - 6}" style="fill:var(--accent)">22%</text>`;
+  $("chart").innerHTML = s + "</svg>";
+}
+function drawBoard() {
+  drawChart();
+  $("inds").innerHTML = ROWS.map((r, i) => `<div class="ind"><div class="nm">${r.name}</div>
+    <div>capital<b>${Ks[i]}</b></div><div>price<b class="k-price">${shown.has("value") ? fm(priceAt(i, Ks[i])) : "?"}</b></div><div>rate<b>${shown.has("rate") ? pc(rateAt(i, Ks[i])) : "?"}</b></div>
+    <div class="mv">${[-5, -1, 1, 5].map(d => `<button type="button" data-i="${i}" data-d="${d}" ${live && move(Ks, pool, i, d) ? "" : "disabled"} aria-label="${d < 0 ? "Withdraw" : "Invest"} ${Math.abs(d)} in industry ${r.name}">${d > 0 ? "+" : "−"}${Math.abs(d)}</button>`).join("")}</div></div>`).join("");
+  $("inds").querySelectorAll(".mv button").forEach(b => b.onclick = () => {
+    const m = move(Ks, pool, +b.dataset.i, +b.dataset.d); if (!m) return;
+    Ks = m.Ks; pool = m.pool; moves++; drawBoard();
+    if (onSettle && equalized(Ks, pool)) { const f = onSettle; onSettle = null; live = false; drawBoard(); f(); }
+  });
+  $("pool").innerHTML = live || pool ? `Capital withdrawn, looking for a home: <b>${pool}</b> · gap between highest and lowest rate: <b>${fm(spread(Ks) * 100, 0)}</b> points` : "";
+}
+const COLS = [["cv", "c/v"], ["cost", "Cost cu+v"], ["value", "Value"], ["rate", "Rate at value"], ["price", "Price of production"], ["dev", "Price − value"]];
+function drawTable() {
+  const cell = (k, txt) => shown.has(k) ? txt : `<span class="q">·</span>`;
+  const tot = { c: 390, v: 110, cu: 202, s: 110, cost: TR.totals.cost, value: TR.totals.value, price: TR.totals.price };
+  $("table").innerHTML = `<table class="t91"><tr><th>Ind.</th><th class="k-c">c</th><th class="k-v">v</th><th class="k-c">cu</th><th class="k-s">s</th>${COLS.map(([k, l]) => `<th>${l}</th>`).join("")}</tr>
+    ${ROWS.map(r => `<tr><td>${r.name}</td><td>${r.c}</td><td>${r.v}</td><td>${r.cu}</td><td>${r.s}</td><td>${cell("cv", n2(r.k))}</td><td>${cell("cost", r.cost)}</td><td>${cell("value", r.value)}</td><td>${cell("rate", pc(r.ownRate))}</td><td class="k-price">${cell("price", fm(r.price))}</td><td>${cell("dev", sg(Math.round(r.deviation)))}</td></tr>`).join("")}
+    <tr class="tot"><td>Total</td><td>${tot.c}</td><td>${tot.v}</td><td>${tot.cu}</td><td>${tot.s}</td><td>${cell("cv", n2(AVG_K))}</td><td>${cell("cost", tot.cost)}</td><td>${cell("value", tot.value)}</td><td>${cell("rate", pc(R))}</td><td class="k-price">${cell("price", fm(tot.price))}</td><td>${cell("dev", "0")}</td></tr></table>`;
+  $("tTitle").textContent = shown.has("price") ? "Marx's tables 9.1 and 9.2 (per 100 of capital)" : "Marx's table 9.1: prices equal to values (per 100 of capital)";
+}
+function reveal(...ks) { ks.forEach(k => shown.add(k)); drawBoard(); drawTable(); }
+
+// ---------- shared helpers ----------
+function chain(host, items, done) {
+  let k = 0;
+  const next = () => {
+    if (k >= items.length) return done();
+    const it = items[k++];
+    if (it.html) { const d = document.createElement("div"); d.className = "event reveal"; d.innerHTML = it.html; host.append(d); return next(); }
+    if (it.run) return it.run(next);
+    const el = document.createElement("div"); host.append(el);
+    const opts = Object.assign({ label: "Your answer first" }, it, { onSolve: first => {
+      count(first);
+      if (it.solved) it.solved();
+      if (it.after) { const d = document.createElement("div"); d.className = "event reveal"; d.innerHTML = it.after; el.after(d); }
+      next();
+    } });
+    it.kind === "num" ? Learn.num(el, opts) : Learn.mcq(el, opts);
+    if (k > 1) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "nearest" }), 80);
+  };
+  next();
+}
+function nextBtn(host, label, fn) {
+  const d = document.createElement("div");
+  d.innerHTML = `<button class="btn primary" style="margin-top:12px">${label}</button>`;
+  host.append(d); d.querySelector("button").onclick = () => { d.querySelector("button").disabled = true; fn(); };
+  setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "nearest" }), 80);
+}
+// a column of five numbers to fill in; each industry counts once, right if right at its first check
+function fillCol(host, o) {
+  const el = document.createElement("div"); el.className = "ask"; host.append(el);
+  el.innerHTML = `<div class="ask-label">${o.label}</div><div class="ask-q">${o.q}</div>
+    <div class="fill">${ROWS.map((r, i) => `<label>${r.name}<input type="number" step="any" inputmode="decimal" data-i="${i}" aria-label="Industry ${r.name}"><span class="fm"></span></label>`).join("")}</div>
+    <button type="button" class="btn small primary">Check</button><div class="feedback" aria-live="polite"></div>`;
+  const done = ROWS.map(() => false), tries = ROWS.map(() => 0), btn = el.querySelector(".btn"), fb = el.querySelector(".feedback");
+  btn.onclick = () => {
+    const notes = [];
+    el.querySelectorAll("input").forEach(inp => {
+      const i = +inp.dataset.i; if (done[i]) return;
+      const v = parseFloat(inp.value), mk = inp.nextElementSibling;
+      if (isNaN(v)) { notes.push(`${ROWS[i].name}: type a number.`); return; }
+      if (Math.abs(v - o.answer(i)) <= (o.tol || 0.001)) { done[i] = true; inp.disabled = true; mk.innerHTML = `<span style="color:var(--right)">✓</span>`; count(tries[i] === 0); return; }
+      tries[i]++; mk.innerHTML = `<span style="color:var(--wrong)">✗</span>`;
+      notes.push(`<strong>${ROWS[i].name}: not ${v}.</strong> ${o.hint(i, v)}${tries[i] >= 3 ? ` <em>Worked answer:</em> ${o.reveal(i)}` : ""}`);
+    });
+    if (done.every(Boolean)) { btn.disabled = true; el.classList.add("solved"); fb.className = "feedback show good"; fb.innerHTML = `<strong>All five right.</strong> ${o.fbRight}`; o.onDone(); return; }
+    fb.className = "feedback show bad"; fb.innerHTML = notes.join("<br>") || "Fill in the rest.";
+  };
+  setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "nearest" }), 80);
+}
+
+// ---------- Act I: prices equal to values ----------
+function act1() {
+  Ks = [100, 100, 100, 100, 100]; pool = 0; live = false; shown = new Set(); showAvg = false; moves = 0;
+  drawBoard(); drawTable();
+  $("act").textContent = "Act I · prices equal to values";
+  $("stage").innerHTML = `<div class="event"><p>In volume 3 of <em>Capital</em> Marx built a table of five industries. Each employs a total capital of 100, but in different mixes: industry V spends 95 on machines and materials and 5 on wages, industry III spends 60 and 40. Every worker works the same day for the same wage, so in each industry surplus value equals the wage bill: s = v.</p>
+    <p>Marx thought that “in the earliest phases of capitalism, prices roughly corresponded to values” (Hunt's words, p. 227). Start there: each industry sells its product at its value. The table on the left has Marx's numbers; work out the rest.</p></div><div id="a1"></div>`;
+  chain($("a1"), [
+    { kind: "num", label: "Value", q: "Industry III used up 51 of its 60 of constant capital this year, paid 40 in wages, and its workers created 40 of surplus value. What is the value of its year's output?", answer: 131, tol: 0,
+      misses: [ { when: v => v === 140, fb: "That counts all 60 of constant capital. Only the 51 used up this year passes into this year's product." },
+                { when: v => v === 91, fb: "91 is the cost of production, cu + v. Value adds the surplus value created." },
+                { when: v => v === 100, fb: "100 is the capital advanced. Value is cu + v + s." } ],
+      reveal: "51 + 40 + 40 = 131.", fbRight: "cu + v + s = 51 + 40 + 40 = <strong>131</strong>. The cost and value columns are now filled in for all five.", solved: () => reveal("cost", "value") },
+    { kind: "num", label: "Rate of profit", q: "Industry III sells its output for its value, 131. Its cost of production is 91 and it advanced 100 of capital. What is its rate of profit, in percent?", answer: 40, tol: 0.05, unit: "%",
+      misses: [ { when: v => Math.abs(v - 4000 / 91) < 0.1, fb: "That divides by the cost, 91. A capitalist reckons profit on all the capital he advanced, 100, including the machines not yet worn out." },
+                { when: v => Math.abs(v - 0.4) < 1e-9, fb: "Right amount, wrong units: answer in percent." },
+                { when: v => v === 100, fb: "That is s/v, the rate of surplus value. The rate of profit divides s by the whole capital, c + v." } ],
+      reveal: "(131 − 91) ÷ 100 = 40%.", fbRight: "40 ÷ 100 = <strong>40%</strong>. Rates for all five are now on the board: 20, 30, 40, 15 and 5%.", solved: () => reveal("rate") },
+    { label: "What is equal?", q: "Across the five industries, which of these is the same everywhere?",
+      choices: [
+        { ok: true, t: "The rate of surplus value, s/v: 100% in each.", fb: "Hunt: competition among workers and among employers tends to equalize the length of the working day and the wage, so s/v tends to be equal across sectors [p. 226]." },
+        { t: "The rate of profit.", fb: "Look at the board: from 5% to 40%. At prices equal to values the rates differ widely." },
+        { t: "The organic composition of capital, c/v.", fb: "c/v runs from 1.5 in industry III to 19 in industry V. That difference is the whole problem." },
+        { t: "The value of the output.", fb: "Values run from 20 to 131, because the industries use up different amounts of constant capital and employ different amounts of labour." } ] },
+    { kind: "num", label: "Organic composition", q: "Marx called c/v, constant capital per unit of variable capital, the <strong>organic composition of capital</strong>. What is it for industry V (c = 95, v = 5)?", answer: 19, tol: 0.001,
+      misses: [ { when: v => Math.abs(v - 5 / 95) < 0.01, fb: "That is v/c. Put constant capital on top." }, { when: v => v === 2, fb: "That is cu/v. Organic composition uses all the constant capital, c." } ],
+      reveal: "95 ÷ 5 = 19.", fbRight: "95 ÷ 5 = <strong>19</strong>, against 1.5 for industry III. The c/v column is filled in.", solved: () => reveal("cv") },
+    { label: "The pattern", q: "The industry with the most constant capital per worker (V) has the lowest rate of profit; the one with the least (III) has the highest. Why, at prices equal to values?",
+      choices: [
+        { ok: true, t: "Only variable capital creates surplus value. With s/v the same everywhere, the more of the 100 goes on machines and materials, the less surplus value it yields.", fb: "Dividing top and bottom of s/(c + v) by v gives r = (s/v) ÷ (c/v + 1). Industry V: 1 ÷ (19 + 1) = 5%. Industry III: 1 ÷ (1.5 + 1) = 40% [p. 226]." },
+        { t: "Machines are unproductive, so V is badly managed.", fb: "Industry V is not badly run. Machines pass on their value but create none; that holds in every industry." },
+        { t: "Industry V's workers are paid more.", fb: "Wages per worker are the same everywhere. V simply employs fewer workers per 100 of capital." },
+        { t: "Industry V's product is less useful.", fb: "Use value does not enter. The rates follow from c, v and s alone." } ] },
+    { label: "Can it last?", q: "Hunt says competition and capital mobility also tend to equalize the rate of profit. With s/v equal everywhere and c/v unequal, can both rates be equal at once, at prices equal to values?",
+      choices: [
+        { ok: true, t: "No. With prices equal to values, equal s/v and equal profit rates would need equal c/v, which the industries do not have.", fb: "Hunt: “it is logically necessary” for c/v “to be equal among all sectors” if both are equal [p. 226]. Marx's answer: prices must move away from values. Marx put it this way: “the rates of profit prevailing in the various branches of production are originally very different. These different rates of profit are equalized by competition to a single general rate of profit, which is the average of all these different rates of profits” [p. 227]." },
+        { t: "Yes, if every industry raises its prices by the same percentage.", fb: "Raising every price by the same percentage leaves the gaps between profit rates in place. Some prices must rise and others fall." },
+        { t: "Yes: Marx assumed every industry had the same c/v.", fb: "He did the opposite: his table gives them c/v from 1.5 to 19, and Hunt stresses that Marx “knew that c/v varied significantly from sector to sector” [p. 226]." } ] },
+  ], () => nextBtn($("a1"), "Act II: capital moves", act2));
+}
+
+// ---------- Act II: capital moves ----------
+function act2() {
+  $("act").textContent = "Act II · capital moves";
+  $("stage").innerHTML = `<div class="event"><p>Hunt describes the mechanism: capital is transferred “from low-profit industries (thereby decreasing the supply and increasing the prices in those industries) to high-profit industries (thereby increasing the supply and decreasing the prices in those industries)” [p. 227]. Before you move any capital, work out where the market must end up.</p></div><div id="a2"></div>`;
+  chain($("a2"), [
+    { label: "Which way?", q: "Which industries will capitalists start to leave?",
+      choices: [
+        { ok: true, t: "I, IV and V: their rates (20, 15 and 5%) are below the average.", fb: "Any industry below the average loses capital to those above it, II and III." },
+        { t: "II and III: they have the most workers to pay.", fb: "They pay more wages but earn the highest rates, 30% and 40%. Capital goes toward high rates, not away from them." },
+        { t: "V only: it has the lowest rate.", fb: "Industries I and IV are also below the average. Capital leaves all three until the rates meet." },
+        { t: "None: capitalists stay in the trade they know.", fb: "Hunt: as the market developed, “capital became much more mobile” and capitalists in low-profit industries moved their capital into high-profit ones [p. 227]." } ] },
+    { kind: "num", label: "The general rate", q: "When competition has done its work, every industry earns the same rate: total surplus value divided by total capital. What is it, in percent?", answer: 22, tol: 0.05, unit: "%",
+      misses: [ { when: v => v === 110, fb: "110 is total surplus value. Divide by total capital, 500." }, { when: v => Math.abs(v - 0.22) < 1e-9, fb: "Right amount, wrong units: answer in percent." },
+                { when: v => Math.abs(v - 110 / 4.22) < 0.1, fb: "That divides by total value, 422. The rate of profit is on capital advanced." } ],
+      reveal: "110 ÷ 500 = 22%.", fbRight: "110 ÷ 500 = <strong>22%</strong>, the dashed line on the board.", solved: () => { showAvg = true; drawBoard(); } },
+    { run: forecast },
+  ], capitalTask);
+}
+function forecast(next) {
+  const box = document.createElement("div"); $("a2").append(box);
+  box.innerHTML = `<p style="margin:12px 0 0"><strong>Forecast:</strong> when every industry earns 22%, will its price be above or below its value?</p>
+    <table class="pred">${ROWS.map((r, i) => `<tr data-i="${i}"><td>Industry ${r.name} <span class="muted">(c/v ${n2(r.k)})</span></td><td><div class="opts"><button type="button" data-d="up">above</button><button type="button" data-d="down">below</button></div></td><td class="mark"></td></tr><tr class="hidden" data-w="${i}"><td colspan="3" class="why"></td></tr>`).join("")}</table>
+    <button class="btn primary small" disabled>Lock in my forecast</button>`;
+  const choice = {}, lock = box.querySelector(".btn");
+  box.querySelectorAll("tr[data-i]").forEach(tr => tr.querySelectorAll("button").forEach(b => b.onclick = () => {
+    choice[tr.dataset.i] = b.dataset.d; tr.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    lock.disabled = Object.keys(choice).length < 5;
+  }));
+  lock.onclick = () => {
+    lock.remove(); box.querySelectorAll(".opts button").forEach(x => x.disabled = true);
+    const q = document.createElement("div"); box.append(q);
+    fillCol(q, { label: "Prices of production", q: "Price of production = cost of production + 22% of the 100 of capital. Fill in each industry's price.",
+      answer: i => ROWS[i].price, tol: 0.01,
+      hint: (i, v) => Math.abs(v - (ROWS[i].value + 22)) < 0.01 ? "That adds 22 to the value. Add it to the cost, cu + v: the surplus value is replaced by the average profit."
+        : Math.abs(v - ROWS[i].cost * 1.22) < 0.05 ? "That is 22% of the cost. The 22% is on the whole capital advanced, 100, so the markup is 22."
+        : `Cost of production for ${ROWS[i].name} is ${ROWS[i].cost}.`,
+      reveal: i => `${ROWS[i].cost} + 22 = ${fm(ROWS[i].price)}.`,
+      fbRight: "92, 103, 113, 77, 37: Marx's prices of production [p. 230]. The price column is filled in.",
+      onDone: () => { reveal("price");
+        fillCol(q, { label: "Deviations", q: "Now each deviation: price of production minus value.",
+          answer: i => ROWS[i].deviation, tol: 0.01,
+          hint: (i, v) => Math.abs(v + ROWS[i].deviation) < 0.01 ? "Sign reversed: it is price minus value." : `Value ${ROWS[i].value}, price ${fm(ROWS[i].price)}.`,
+          reveal: i => `${fm(ROWS[i].price)} − ${ROWS[i].value} = ${sg(Math.round(ROWS[i].deviation))}.`,
+          fbRight: "+2, −8, −18, +7, +17. They add up to zero.",
+          onDone: () => { reveal("dev"); markForecast(box, choice); next(); } });
+      } });
+  };
+  setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "nearest" }), 80);
+}
+function markForecast(box, choice) {
+  ROWS.forEach((r, i) => {
+    const truth = above(i) ? "up" : "down", ok = choice[i] === truth;
+    count(ok);
+    const tr = box.querySelector(`tr[data-i="${i}"]`);
+    tr.querySelector(".mark").innerHTML = ok ? `<span style="color:var(--right)">✓</span>` : `<span style="color:var(--wrong)">✗</span>`;
+    tr.querySelectorAll("button").forEach(x => { if (x.dataset.d === truth) x.classList.add("correct"); });
+    const w = box.querySelector(`tr[data-w="${i}"]`); w.classList.remove("hidden");
+    w.querySelector("td").innerHTML = `c/v ${n2(r.k)} is ${r.k > AVG_K ? "above" : "below"} the average, ${n2(AVG_K)}: price ${fm(r.price)} is ${above(i) ? "above" : "below"} value ${r.value}.`;
+  });
+  const d = document.createElement("div"); d.className = "event reveal";
+  d.innerHTML = `<p>The pattern Marx took from Ricardo: “in industries with a higher than average organic composition of capital, prices of production would be higher than values. In industries with a lower than average organic composition, prices of production would be lower” [p. 227].</p>`;
+  box.append(d);
+}
+function capitalTask() {
+  const host = document.createElement("div"); $("a2").append(host);
+  chain(host, [
+    { kind: "num", label: "Before you move it", q: "On this board, each unit of capital that leaves an industry raises its price by 1. How many units of capital must leave industry V for its price to rise from its value, 20, to its price of production, 37?", answer: 17, tol: 0,
+      misses: [ { when: v => v === -17, fb: "Count units leaving as a positive number." }, { when: v => v === 37, fb: "37 is the price. How far must it rise?" } ],
+      reveal: "37 − 20 = 17.", fbRight: "37 − 20 = <strong>17</strong>. Capital in V must fall from 100 to 83." },
+    { run: next => {
+      const d = document.createElement("div"); host.append(d);
+      d.innerHTML = `<div class="event"><p><strong>Your turn on the board.</strong> Withdraw capital from industries earning less than 22% (the −1 and −5 buttons) and invest it where rates are higher (+1 and +5). Capital withdrawn waits in the pool. The market settles when all five rates are equal and the pool is empty.</p></div>`;
+      live = true; moves = 0; onSettle = () => {
+        const e = document.createElement("div"); e.className = "event reveal";
+        e.innerHTML = `<p><strong>Settled in ${moves} moves.</strong> Every industry now earns 22%. Capital stands at ${Ks.join(", ")}: it left I, IV and V and went into II and III. Each price stands at its price of production: ${ROWS.map((r, i) => fm(priceAt(i, Ks[i]))).join(", ")}.</p>`;
+        host.append(e); next();
+      };
+      drawBoard();
+      setTimeout(() => $("chart").scrollIntoView({ behavior: "smooth", block: "nearest" }), 120);
+    } },
+    { label: "The board's lesson", q: "Nothing about how these goods are made changed while you moved capital: the same c, v, cu and s per 100 of capital. What changed?",
+      choices: [
+        { ok: true, t: "Only prices: capital moved until prices made every rate of profit equal, so prices now differ from values.", fb: "Supply shifted until each price equalled cost plus 22. The values, the labour embodied, did not move at all." },
+        { t: "Values: the industries that gained capital now produce more value per 100 of capital.", fb: "Value per 100 of capital is cu + v + s, and none of those changed. More capital in III means more output of III, at a lower price." },
+        { t: "The rate of surplus value: workers in V are now exploited more.", fb: "s = v in every industry still. What V receives is no longer what its workers created." },
+        { t: "Nothing: the rates only look equal.", fb: "They are equal: 22% on the board in all five." } ] },
+  ], () => nextBtn(host, "Act III: who gets the surplus value?", act3));
+}
+
+// ---------- Act III: the three conditions and the two prices ----------
+function act3() {
+  $("act").textContent = "Act III · Marx's three conditions";
+  $("stage").innerHTML = `<div class="event"><p>Marx claimed three things for his second table [p. 228]: every industry earns the average rate of profit; the rises and falls in prices cancel, so total price equals total value; and total profit equals total surplus value. Check them.</p></div><div id="a3"></div>`;
+  chain($("a3"), [
+    { kind: "num", label: "Condition 2", q: "Add up the five prices of production.", answer: 422, tol: 0.01,
+      misses: [ { when: v => v === 312, fb: "312 is total cost. Add the five prices: 92 + 103 + 113 + 77 + 37." }, { when: v => v === 500, fb: "500 is total capital. Add the prices." } ],
+      reveal: "92 + 103 + 113 + 77 + 37 = 422.", fbRight: "<strong>422</strong>, the same as total value. The deviations, +2 −8 −18 +7 +17, cancel." },
+    { kind: "num", label: "Condition 3", q: "Each industry's profit is 22. What is total profit, to set beside total surplus value?", answer: 110, tol: 0.01,
+      misses: [ { when: v => v === 22, fb: "That is one industry's profit. There are five." } ],
+      reveal: "5 × 22 = 110.", fbRight: "5 × 22 = <strong>110</strong> = 20 + 30 + 40 + 15 + 5, total surplus value. All three of Marx's conditions hold in his table." },
+    { kind: "num", label: "Who pays whom", q: "Industry V's workers created 5 of surplus value, yet V's capitalists collect 22 of profit. How much surplus value created in other industries do they receive?", answer: 17, tol: 0,
+      misses: [ { when: v => v === 22, fb: "22 is all of V's profit. Part of it, 5, was created in V." }, { when: v => v === 27, fb: "Subtract, don't add: 22 − 5." } ],
+      reveal: "22 − 5 = 17.", fbRight: "22 − 5 = <strong>17</strong>, matching V's deviation." },
+    { label: "From where?", q: "So where does that 17, and the +2 to I and +7 to IV, come from?",
+      choices: [
+        { ok: true, t: "From II and III, the industries with low c/v: their workers create 8 + 18 = 26 more surplus value than their capitalists receive.", fb: "2 + 7 + 17 = 26 = 8 + 18. Competition transfers surplus value “from all industries having lower than average organic compositions of capital to all industries having higher than average organic compositions” [pp. 227–28]." },
+        { t: "From the workers in V, who are made to work longer.", fb: "Nothing in V's production changed: s is still 5. The extra profit arrives through price." },
+        { t: "From consumers, who pay more than the goods are worth.", fb: "Total price equals total value, 422. Buyers overpay for V's goods by exactly what they underpay for II's and III's." },
+        { t: "It is created by V's machines.", fb: "Machines pass on their own value and create none. If they created value, total profit would exceed total surplus value; it does not." } ] },
+    { kind: "num", label: "Created and realized", q: "Surplus value created per unit of v is 1 (100%) in every industry. Now divide industry V's realized profit, 22, by its v, 5. What do you get, in percent?", answer: 440, tol: 0.5, unit: "%",
+      misses: [ { when: v => Math.abs(v - 4.4) < 1e-9, fb: "Right amount, wrong units: answer in percent." }, { when: v => v === 100, fb: "That is surplus value <em>created</em>. Use the profit V realizes, 22." } ],
+      reveal: "22 ÷ 5 = 4.4 = 440%.", fbRight: `22 ÷ 5 = <strong>440%</strong>. For industry III it is 22 ÷ 40 = ${fm(realized(2) * 100)}%.` },
+    { label: "A contradiction?", q: "Marx said s/v is equal everywhere. Industry V's profit is 440% of its v and industry III's is 55%. Has Marx contradicted himself?",
+      choices: [
+        { ok: true, t: "No. s/v is equal as surplus value created in production; profit realized in the market is distributed by capital, not by v.", fb: "Hunt: “There is absolutely no inconsistency in recognizing this inevitable inequality while still insisting that in the sphere of production, surplus value is created in strict proportion to the quantity of living labor employed (or variable capital)” [p. 228]." },
+        { t: "Yes. Equal profit rates and equal s/v cannot both hold, so the labour theory of value fails.", fb: "Hunt calls this charge “erroneous” and “common among critics of Marx” [p. 228]. It mixes surplus value created with profit realized." },
+        { t: "No, because industry V's workers in fact create 440% surplus value.", fb: "V's workers create 5 of surplus value on 5 of wages: 100%. The other 17 is created elsewhere." } ],
+      after: `<p>Marx's own statement of it:</p><blockquote class="q">“Thus, although in selling their commodities, the capitalists in the various spheres of production recover the value of the capital consumed in their production, they do not secure the surplus-value, and consequently the profit, created in their own sphere by the production of these commodities. What they secure is only as much surplus-value, and hence profit, as falls, when uniformly distributed, to the share of every aliquot part of the total social capital from the total social surplus value, or profit, produced in a given time by the social capital in all spheres of production.” <span class="cite">[p. 228]</span></blockquote>` },
+    { html: `<p><strong>The flaw.</strong> Look at the cost column. Industry I's cost counts the 50 of means of production it used up <em>at their value</em>. But those means of production were bought from other industries, which now sell at prices of production, not values. Hunt: Marx “transformed output prices” but “left input prices proportional to values. Thus, each commodity had two different prices, one price as an output and another price as an input” [pp. 228, 231]. Marx saw it himself:</p>
+      <blockquote class="q">“if the cost price of a commodity is equated with the value of the means of production used up in producing it, it is always possible to go wrong. Our present investigation does not require us to go into further detail on this point.” <span class="cite">[p. 231]</span></blockquote>
+      <p style="margin-top:12px">A small test (our numbers): suppose industry I's means of production come from industries whose prices of production are 10% above value.</p>` },
+    { kind: "num", label: "Reprice the inputs", q: "Industry I uses up 50 of means of production, valued at value. Bought at 10% above value, they cost 55. With v = 20, what is industry I's cost of production now?", answer: inputCost(0, 0.1), tol: 0.01,
+      misses: [ { when: v => v === 70, fb: "70 is the old cost, with inputs at value. Use 55 for the means of production." }, { when: v => v === 55, fb: "Add the wages, 20." } ],
+      reveal: "55 + 20 = 75.", fbRight: "55 + 20 = <strong>75</strong>, up from 70." },
+    { kind: "num", label: "And its rate", q: "Industry I still sells at 92. What is its rate of profit on its 100 of capital, in percent?", answer: inputRate(0, 0.1) * 100, tol: 0.05, unit: "%",
+      misses: [ { when: v => v === 22, fb: "22% was the rate with inputs at value. Recompute with a cost of 75." } ],
+      reveal: "(92 − 75) ÷ 100 = 17%.", fbRight: "(92 − 75) ÷ 100 = <strong>17%</strong>, not 22%. Once inputs are priced at prices of production, the rates are unequal again, and the whole table has to be worked out afresh." },
+    { label: "The later solutions", q: "Shortly after volume 3 was published, a mathematical solution was found that transformed input prices as well as output prices (Hunt's note 64 cites Ladislaus von Bortkiewicz). Of Marx's three conditions, which one failed in it?",
+      choices: [
+        { ok: true, t: "Total prices equal total values: the transformation altered the average price level.", fb: "Profit rates were equal, and total surplus value was the same before and after; but the total of prices diverged from the total of values [p. 231]." },
+        { t: "Equal rates of profit in every industry.", fb: "That one held: equal rates are the point of a price of production." },
+        { t: "Total profit equals total surplus value.", fb: "In the first solution that one held. Hunt: “the total amount of surplus value in untransformed prices was equal to the total in transformed prices” [p. 231]." },
+        { t: "None: all three held, as in Marx's table.", fb: "Hunt: “only two of Marx's three conditions held” [p. 231]." } ],
+      after: `<p>Hunt: “Subsequent solutions showed it was generally true that various mathematical solutions that transformed both input and output prices left only two of Marx's three equalities intact” [p. 231]. He takes the matter up again in his chapter 19.</p>` },
+  ], closing);
+}
+function closing() {
+  const q = document.createElement("div"); $("a3").append(q);
+  Learn.mcq(q, { label: "For the course question", q: "What does Marx's table say about who exploits whom?",
+    choices: [
+      { ok: true, t: "Each capitalist's profit is a share of the surplus value created by the whole working class, in proportion to his capital, not to the workers he employs.", fb: "Industry V's capitalists employ few workers and collect 22, of which 17 was created in II and III. Competition among capitalists decides how surplus value is divided among them; it does not change how much the working class as a whole creates (110)." },
+      { t: "Capitalists in high c/v industries exploit their own workers most.", fb: "V's workers create the same s/v as everyone else, 100%. V's high profit comes from surplus value created elsewhere." },
+      { t: "Competition among capitalists protects workers, by forcing prices down to values.", fb: "Competition pushed prices <em>away</em> from values, toward prices of production. Total surplus value, 110, did not change." },
+      { t: "Nobody: once rates are equal, profit is a fair 22% return on capital.", fb: "The 22% is an average of surplus value created by labour, 110, spread over 500 of capital. Equal rates hide where it was created." } ],
+    onSolve: first => { count(first); debrief(); } });
+}
+function debrief() {
+  const d = document.createElement("div"); $("a3").append(d);
+  d.innerHTML = `<h2 style="font-size:1.6rem;margin-top:22px">What you should be able to say</h2>
+    <ol><li><strong>Table 9.1.</strong> At prices equal to values, s/v is 100% everywhere but profit rates run from 5% to 40%, because c/v differs: r = (s/v) ÷ (c/v + 1) [pp. 226, 229].</li>
+      <li><strong>Competition.</strong> Capital leaves low-profit industries, raising their prices, and enters high-profit ones, lowering theirs, until every rate equals the average, 110 ÷ 500 = 22% [p. 227].</li>
+      <li><strong>Prices of production.</strong> Price = cost + 22: 92, 103, 113, 77, 37. Prices are above value where c/v is above average [pp. 227, 230].</li>
+      <li><strong>Three conditions.</strong> In Marx's table, rates are equal, total price = total value = 422, and total profit = total surplus value = 110 [p. 228].</li>
+      <li><strong>The flaw.</strong> Inputs stay at values, so each commodity has “two different prices” [p. 231]. Solutions that transform inputs too keep only two of the three equalities [p. 231].</li>
+      <li><strong>Created and realized.</strong> Surplus value is created in proportion to v, equally everywhere; profit is realized in proportion to capital [p. 228].</li></ol>
+    <p><strong>For the course question.</strong> The first game found the conflict inside each factory. This one shows that capitalists compete over how surplus value is divided, while the total they divide is fixed by what the whole working class creates. The next game asks what happens to the rate of profit as c/v rises everywhere at once.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn primary" href="rate.html">Next: The Falling Rate of Profit →</a><button class="btn" id="replayAll">Play again from Act I</button></div>`;
+  Ledger.complete("g-price", { right, asked });
+  $("replayAll").onclick = () => { right = 0; asked = 0; tally(); act1(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  Learn.open(d, true);
+}
+
+tally();
+act1();
+})();
+</script>
+</body>
+</html>

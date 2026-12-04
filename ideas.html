@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marx Key Ideas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Pinyon+Script&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .ideas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; max-width: 860px; }
+    .idea h3 { display: flex; gap: 12px; align-items: baseline; font-size: 1.6rem; }
+    .idea .num { font-family: var(--f-script); color: var(--accent); font-size: 2.2rem; line-height: 1; min-width: 1.2em; }
+    .idea.locked { opacity: .5; }
+    .idea.locked h3 .t { filter: blur(5px); user-select: none; }
+    .idea .state { font: 700 .75rem var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); margin: -6px 0 6px; }
+    .idea.solvedcard .state { color: var(--right); }
+    .idea-body p:last-child { margin-bottom: 0; }
+    .progress { position: sticky; top: 72px; z-index: 5; background: rgba(20,20,22,.92); padding: 8px 0; margin-bottom: 8px; max-width: 860px; }
+    .progress .bar { height: 6px; background: var(--rule); border-radius: 3px; overflow: hidden; }
+    .progress .bar i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .4s; }
+    .progress small { color: var(--ink-soft); }
+    .mini { border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 10px 0 14px; }
+    .mini th, .mini td { border: 1px solid var(--rule); padding: 6px 10px; text-align: center; }
+    .mini th { font-family: var(--f-display); color: var(--ink-soft); }
+    .four { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin: 10px 0 14px; }
+    .four div { border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px; font-size: .88rem; color: var(--ink-soft); }
+    .four b { display: block; color: var(--ink); font-family: var(--f-display); font-size: 1.05rem; }
+    .formula { font-family: var(--f-display); font-size: 1.2rem; border-left: 3px solid var(--accent); padding: 4px 14px; margin: 10px 0 14px; }
+  </style>
+</head>
+<body data-step="ideas">
+<main class="wrap">
+  <header class="page-head">
+    <p class="eyebrow">Key Ideas</p>
+    <h1>Ten ideas, opened one at a time</h1>
+    <p class="lede">Each idea stays closed until you solve the question in front of it. A wrong answer tells you what it gets wrong, and the next idea opens only when you get this one right.</p>
+  </header>
+
+  <div class="progress"><div class="bar"><i id="pbar"></i></div><small id="ptext"></small></div>
+  <div class="ideas" id="ideas"></div>
+  <p class="cite" style="margin-top:28px;max-width:860px">Quotations from Marx are as quoted in Hunt &amp; Lautzenheiser, ch. 9, pp. 202–246; page numbers in brackets are Hunt's. The 4 and 10 hours of idea v are Hunt's own example [pp. 217–21]. The five industries of idea vii are Marx's own numbers from <em>Capital</em>, vol. 3, as Hunt gives them in Tables 9.1 and 9.2 [pp. 229–30]. The other worked numbers are ours.</p>
+</main>
+<script src="js/site.js"></script>
+<script src="js/learn.js"></script>
+<script>
+const IDEAS = [
+  { title: "Capital is a social relation, not only a thing",
+    pre: `<blockquote class="q">“Capital is, among other things, also an instrument of production, also objectified, past labour. Therefore capital is a general, eternal relation of nature; that is, if I leave out just the specific quality which alone makes "instrument of production" and "stored-up labour" into capital.” [p. 204]</blockquote>`,
+    ask: { q: "Marx is being ironic: capital is eternal only if you leave out one quality. What is the “specific quality” the economists left out?",
+      choices: [
+        { ok: true, t: "Its power to yield profits to a special social class, which exists only under capitalism.",
+          fb: "Hunt: “That specific quality was the power of capital to yield profits to a special social class. Only in capitalism were ‘instruments of production’ and ‘stored-up labour’ the source of the income and power of the dominant social class” [p. 204]." },
+        { t: "That tools and machines wear out and must be replaced.",
+          fb: "Tools wear out in a medieval village as much as in a factory. Wear and tear is common to all production, which is exactly what Marx says must be set aside to find what is specific." },
+        { t: "That capital is itself produced by labour.",
+          fb: "That is in the passage already: capital is “objectified, past labour.” It is true in every society, so it cannot be the quality specific to capitalism." },
+        { t: "That capital can be lent out at interest.",
+          fb: "Marx treated interest-bearing capital as a “derivative” form that appeared “in the course of history before the modern standard form of capital,” and shared in feudal surpluses too [p. 214]." } ] },
+    body: `
+      <p>Marx said the economists before him made two confusions [p. 204]. Nearly all of them took capital to be part of every production process (Hodgskin was the exception). And most writers after Ricardo, “particularly Senior and Bastiat,” reduced all economic activity to a series of exchanges. Bastiat said it outright: “political economy is exchange” [p. 205].</p>
+      <p>Marx also objected to Mill's separation of production from distribution. Each mode of production has its own forms of property, and “these forms of property determined distribution” [p. 204]. In his words: “Every form of production creates its own legal relations [types of property], form of government, etc.” [p. 204].</p>
+      <p class="mb-0">Seen only as exchange, every person is just an exchanger. A worker who buys sugar for 3 shillings stands to the seller exactly as a king who buys the same: “All distinction between them is extinguished” [p. 205]. The market looks like a system of equality and freedom, and its harmony becomes visible only when one accepts “the assertion that there exists only one single economic relation” [p. 206], namely exchange.</p>` },
+
+  { title: "Value is socially necessary abstract labour",
+    pre: `<p>A commodity has a <strong>use value</strong>, the physical qualities that make it useful, and an <strong>exchange value</strong>, the ratio in which it trades for other commodities. Marx asks what all commodities have in common that lets them be compared as quantities. Not their usefulness: “As use-values, commodities are, above all, of different qualities” [p. 207]. What remains is that they are all products of labour. Their <strong>value</strong> is the labour time needed to make them: not the hours any particular person happened to spend, but the hours needed under normal conditions of production, with average skill and intensity.</p>
+          <p>Under normal conditions, a coat takes <strong>10 hours</strong>. A slow tailor with old tools takes <strong>16</strong>; a quick one takes <strong>8</strong>.</p>`,
+    ask: { kind: "num", q: "How many hours of value does the <em>slow</em> tailor's coat contain?",
+      answer: 10, unit: "hours",
+      misses: [
+        { when: v => v === 16, fb: "16 is the time he actually spent. If that counted, the slowest worker would make the most valuable coat. Only the time needed under normal conditions counts." },
+        { when: v => v === 12, fb: "12 is the average of 16 and 8. The two tailors are not the norm; the norm is the 10 hours that production under normal conditions needs." },
+        { when: v => v === 13, fb: "13 is the average of 16 and 10. The slow tailor's extra 6 hours are simply wasted; they add no value." },
+        { when: v => v === 6, fb: "6 is the time he wastes compared with the norm. The question asks for the value of his coat." } ],
+      reveal: "The coat contains the socially necessary 10 hours. The slow tailor's extra 6 hours add nothing; the quick tailor's coat also sells as 10 hours.",
+      fbRight: "10 hours. The slow tailor's extra 6 hours are lost; the quick tailor's coat, made in 8, still sells as 10." },
+    body: `
+      <p>Marx distinguished two sides of the same work [p. 209]. <strong>Useful labour</strong> is the particular activity, tailoring or weaving, that makes a particular use value: “The coat is a use value that satisfies a particular want.” <strong>Abstract labour</strong> is the same work with its particular form left out, “nothing but the expenditure of human labour-power.” It is abstract labour that forms value.</p>
+      <p>Skilled work counts as more: “Skilled labour counts only as simple labour intensified, or rather, as multiplied simple labour” [pp. 209–10]. If an engraver's training makes an hour of her work count as 2 hours of simple labour, a plate she engraves in 5 hours contains 10 hours of value. The multiples are set, Marx says, “by a social process that goes on behind the backs of the producers.”</p>
+      <p>Why call value a <em>social</em> relation? Each producer works alone for the market. My labour reaches you only as a commodity you buy, so the relation between us appears as a ratio between things, a price, which varies “independently of the will, foresight and action of the producers” [p. 211].</p>
+      <p class="mb-0">One warning from Hunt: in volume 1 of <em>Capital</em> Marx assumed, as a first approximation, that exchange values are proportional to values, and he used the two words interchangeably [p. 208]. Prices that differ from values come in volume 3. You will meet them in idea vii.</p>` },
+
+  { title: "Selling in order to buy, buying in order to sell",
+    pre: `<p>A weaver sells cloth for money and buys bread with it: <strong>C–M–C</strong>, commodity to money to commodity. The process ends when he has the bread. A capitalist does the opposite: <strong>M–C–M</strong>, money to commodity to money. That, Marx says, “would be absurd and without meaning if the intention were to exchange by this means two equal sums of money, £100 for £100” [p. 212]. The point is to end with more: <strong>M–C–M′</strong>, where M′ is greater than M.</p>
+          <p>A merchant buys cloth worth £100 from a weaver for £90, and sells it to a tailor for £110. He ends £20 richer.</p>`,
+    ask: { q: "How much more value exists in the society as a whole after these two trades?",
+      choices: [
+        { ok: true, t: "None. The merchant's £20 is the weaver's £10 loss plus the tailor's £10 loss.",
+          fb: "The same cloth, worth £100, has simply changed hands twice. Hunt: if a commodity is sold above its value, “the seller would gain exchange value but the buyer would lose an equal amount” [p. 213]." },
+        { t: "£20: the merchant's profit is new value.",
+          fb: "Count everyone. The weaver received £10 less than his cloth was worth, and the tailor paid £10 more. The total is unchanged." },
+        { t: "£10: the gain on the sale counts, the gain on the purchase does not.",
+          fb: "Both gains come out of someone else's pocket. Buying below value moves £10 from the weaver; selling above value moves £10 from the tailor." },
+        { t: "It depends on whether the tailor can sell his coats dearer too.",
+          fb: "If everyone sells 10 percent too dear, everyone also buys 10 percent too dear, and nothing changes but the price level." } ] },
+    body: `
+      <p>So Marx's puzzle. If commodities exchange at their values, no surplus value arises. If they exchange above or below their values, one party's gain is the other's loss, and still no surplus value arises [p. 213]. Yet capitalists as a class end each round with more than they started with. Where does M′ come from?</p>
+      <p>Not from the capitalist's character either. The aim of endless gain he shares with the miser, “but while the miser is merely a capitalist gone mad, the capitalist is a rational miser” [p. 213]. The miser hoards money; the capitalist throws it back into circulation.</p>
+      <p class="mb-0">Marx's answer is to leave the market, “this noisy sphere [of circulation], where everything takes place on the surface and in view of all men,” and go “into the hidden abode of production, on whose threshold there stares us in the face ‘No admittance except on business’” [p. 213]. The full circuit of industrial capital has a production stage in the middle: <strong>M–C…P…C′–M′</strong> [pp. 214–15]. The capitalist buys one set of commodities and sells a different set.</p>` },
+
+  { title: "Labour power: the commodity that creates value",
+    pre: `<blockquote class="q">“In order to be able to extract value from the consumption of a commodity, our friend, Moneybags [Marx's epithet for a capitalist], must be so lucky as to find, within the sphere of circulation, in the market, a commodity whose use-value possesses the peculiar property of being a source of value.” [p. 215]</blockquote>`,
+    ask: { q: "What is the commodity Moneybags finds?",
+      choices: [
+        { ok: true, t: "Labour power: the worker's capacity to work, sold for a stated period.",
+          fb: "“The possessor of money does find on the market such a special commodity in capacity for labour or labour-power” [p. 215]. Its use, actual work, creates more value than it costs." },
+        { t: "Labour itself: the work the worker does.",
+          fb: "Labour is the <em>use</em> of the commodity, not the commodity sold. Hunt: labour power “was merely potential labor. This was what the laborer sold”; its use value “was actual labor expended” [pp. 216–17]. The gap between the two is the whole point." },
+        { t: "Machinery, which produces more than it costs.",
+          fb: "Marx says machines and materials transfer “all (and no more) of their value” to the product [p. 219]. That is why he will call them constant capital." },
+        { t: "Money, which grows when it is lent.",
+          fb: "Money that is only lent shares in a surplus made elsewhere. Marx called merchants' and interest-bearing capital “derivative forms” [p. 214]." } ] },
+    body: `
+      <p>For labour power to be on sale, two conditions are needed [pp. 215–16]. The worker must own his own person, and sell his capacity only for a definite period; if he sold it “once and for all, he would be selling himself,” and be a slave. And he must have nothing else to sell: no land, no tools, no materials. “No boots can be made without leather.”</p>
+      <p>That, Hunt says, is capitalism's defining feature. It exists when the capitalists “had monopolized the means of production,” and the great majority of the direct producers “could not produce independently because they had no means of production.” Workers were “free” to make one of two choices: “starve or sell their labor power as a commodity” [p. 216].</p>
+      <p class="mb-0">So commodity production alone is not capitalism. Weavers who own their looms and sell cloth produce commodities. Capitalism begins when the weaver no longer owns the loom, and sells, instead of cloth, his capacity to weave.</p>` },
+
+  { title: "Necessary labour and surplus labour",
+    pre: `<p>The value of labour power, like that of any commodity, is the labour time needed to produce it: the time needed to produce the worker's means of subsistence, including what is needed to raise his children [p. 217]. This subsistence is not a biological minimum but a “product of historical development” that depends on “the habits and degree of comfort” to which workers are accustomed [p. 217].</p>
+          <p>Hunt's example: the workers who make food, clothing, and shelter for workers spend on average <strong>4 hours</strong> producing what one worker's family needs for a day. The working day is <strong>10 hours</strong> [pp. 217–19].</p>`,
+    ask: { kind: "num", q: "The <strong>rate of surplus value</strong> is surplus labour divided by necessary labour, s/v. What is it here?",
+      answer: 1.5, tol: 0.001,
+      misses: [
+        { when: v => Math.abs(v - 0.6) < 0.01, fb: "0.6 is surplus labour divided by the whole day, 6 ÷ 10. The rate divides by the <em>necessary</em> labour only." },
+        { when: v => Math.abs(v - 0.4) < 0.01, fb: "0.4 is necessary labour as a share of the day. Surplus labour goes on top of the fraction." },
+        { when: v => Math.abs(v - 2.5) < 0.01, fb: "2.5 is the whole day over the necessary hours, 10 ÷ 4. Take the 4 necessary hours out of the top first." },
+        { when: v => Math.abs(v - 0.667) < 0.01, fb: "That is 4 ÷ 6, upside down. Surplus labour goes on top." },
+        { when: v => v === 6, fb: "6 hours is the surplus labour itself. The rate compares it with the necessary labour." } ],
+      reveal: "Surplus labour = 10 − 4 = 6 hours. s/v = 6 ÷ 4 = 1.5.",
+      fbRight: "6 ÷ 4 = 1.5. In Hunt's words, the labourer works “one and one-half hours producing profits for the capitalist for each hour” worked for himself [p. 221]." },
+    body: `
+      <p>If the worker worked only 4 hours, “total production would just meet the subsistence needs of workers. There would be no surplus” [p. 217]. But “the working day is thus not a constant,” Marx wrote, “but a variable quantity” [p. 218]. Every hour past the fourth is <strong>surplus labour</strong>, and what it makes is surplus value. With a 12-hour day, s/v would be 8 ÷ 4 = 2.</p>
+      <p>So the length of the day is fought over. Marx gave seventy-two pages of <em>Capital</em> to the history of that struggle [p. 221]. Of capital, he wrote: “It haggles over a meal-time, incorporating it where possible with the process of production itself, so that food is given to the labourer as to a mere means of production, as coal is supplied to the boiler, grease and oil to the machinery” [p. 221].</p>
+      <p class="mb-0">“The establishment of a normal working day” was “the result of centuries of struggle between capitalist and labourer” [pp. 221–22]. You will fight that struggle yourself, by the hour, in <a href="games/day.html">The Working Day</a>.</p>` },
+
+  { title: "Constant capital and variable capital",
+    pre: `<p>Hunt's spinner and weaver [pp. 218–19]: the capitalist buys wool, spinning wheels, and looms, and one day of labour power, and sells cloth. The wool and the tools transfer to the cloth exactly the labour already embodied in them, no more. Marx called them <span class="k-c">constant capital, c</span>. Labour power he called <span class="k-v">variable capital, v</span>, because in use it adds more value than it is worth. The difference is <span class="k-s">surplus value, s</span>.</p>
+          <p>Suppose the wool and the wear of the tools used up in one worker's day embody <strong>30 hours</strong> of past labour. As before, labour power for a day is worth <strong>4 hours</strong>, and the day lasts <strong>10</strong>.</p>`,
+    ask: { kind: "num", q: "How many hours of value does the cloth made in that one day contain?",
+      answer: 40, unit: "hours",
+      misses: [
+        { when: v => v === 34, fb: "34 is c + v, what the capitalist paid for. The worker added 10 hours of new value, not 4." },
+        { when: v => v === 44, fb: "44 counts the worker's hours twice: 30 + 4 + 10. The 10 hours worked already include the 4 that replace his wage." },
+        { when: v => v === 10, fb: "10 is the new value added by the day's work. The wool and the tools pass on their 30 hours too." },
+        { when: v => v === 36, fb: "36 is c + s. The 4 hours of necessary labour also end up in the cloth." } ],
+      reveal: "c + v + s = 30 + 4 + 6 = 40 hours. Equivalently: 30 transferred from the means of production plus 10 newly added.",
+      fbRight: "30 + 4 + 6 = 40 hours: 30 passed on by the wool and tools, 10 added by the day's work, of which 4 replace the wage and 6 are surplus value." },
+    body: `
+      <p>In Marx's words: “The capital C is made up of two components, one, the sum of money c laid out upon the means of production, and the other, the sum of money v expended upon labour-power” [p. 220]. After production, the commodity's value is (c + v) + s.</p>
+      <p>Now the puzzle of idea iii is solved. The capitalist paid 34 hours of value (as money) and sells cloth worth 40. M′ exceeds M “by exactly the same amount that C′ exceeded C. Only exchanges of value equivalents had taken place” [pp. 219–20]. Surplus value was made in production and realized in exchange.</p>
+      <p class="mb-0">Profits, interest, and rents, Marx would later show, are “merely the divisions of surplus value among the capitalist class” [p. 221]. In volume 1 he treats surplus value and profit as if they were the same. Volume 3 separates them, which is the next idea.</p>` },
+
+  { title: "Values into prices of production",
+    pre: `<p>Competition among workers tends to equalize the working day and the wage, so s/v is the same everywhere. Competition among capitalists tends to equalize the rate of profit. But the rate of profit is s/(c + v), and industries use very different proportions of c to v [p. 226]. Marx's five industries, each with a capital of 100 [Table 9.1, p. 229]:</p>
+          <div class="table-scroll"><table class="mini">
+            <tr><th>Industry</th><th class="k-c">c</th><th class="k-v">v</th><th>c used up</th><th class="k-s">s</th><th>Value (c used + v + s)</th><th>Rate of profit at values</th></tr>
+            <tr><td>I</td><td>80</td><td>20</td><td>50</td><td>20</td><td>90</td><td>20%</td></tr>
+            <tr><td>II</td><td>70</td><td>30</td><td>51</td><td>30</td><td>111</td><td>30%</td></tr>
+            <tr><td>III</td><td>60</td><td>40</td><td>51</td><td>40</td><td>131</td><td>40%</td></tr>
+            <tr><td>IV</td><td>85</td><td>15</td><td>40</td><td>15</td><td>70</td><td>15%</td></tr>
+            <tr><td>V</td><td>95</td><td>5</td><td>10</td><td>5</td><td>20</td><td>5%</td></tr>
+          </table></div>
+          <p>Capital leaves industries V and IV, where the rate is low, and enters III and II, where it is high, until every industry earns the average rate: total surplus value over total capital, 110 ÷ 500 = <strong>22%</strong>. Each industry's <span class="k-price">price of production</span> is then its cost (c used up + v) plus 22% of its capital of 100.</p>`,
+    ask: { kind: "num", q: "What is the price of production of industry <strong>III</strong>?",
+      answer: 113,
+      misses: [
+        { when: v => v === 131, fb: "131 is III's value. With rates equalized, III no longer realizes all 40 of the surplus value it produced." },
+        { when: v => v === 91, fb: "91 is the cost of production, 51 + 40. The profit of 22 goes on top." },
+        { when: v => v === 122, fb: "122 adds 22 to the whole capital of 100. Only the constant capital used up, 51, enters the cost, plus the wages of 40." },
+        { when: v => v === 62, fb: "62 adds 22 to the variable capital alone. The cost includes the 51 of constant capital used up too." } ],
+      reveal: "Cost of production = 51 + 40 = 91. Profit = 22% × 100 = 22. Price of production = 113, which is 18 below the value of 131.",
+      fbRight: "91 + 22 = 113, which is 18 below III's value of 131. III has the lowest c/v, so its price falls below its value." },
+    body: `
+      <p>Do all five: 72 + 20 = 92, 81 + 22 = 103, 91 + 22 = 113, 55 + 22 = 77, 15 + 22 = 37 [Table 9.2, p. 230]. The deviations from value are +2, −8, −18, +7, +17, and they sum to zero. Industries with a higher than average c/v (I, IV, V) sell above value; those with a lower one (II, III) sell below. As Hunt notes, Marx here followed Ricardo [p. 227].</p>
+      <p>Marx's three conditions all hold in his tables [p. 228]: (1) every industry earns the average rate; (2) total prices equal total values, 422; (3) total profit equals total surplus value, 110. Surplus value is not lost, only redistributed: capitalists get “only as much surplus-value, and hence profit, as falls, when uniformly distributed, to the share of every aliquot part of the total social capital” [p. 228]. So s/v, as surplus value <em>created</em>, is still equal everywhere; s/v as profit <em>realized</em> differs [pp. 227–28].</p>
+      <p class="mb-0">The flaw Hunt points out: Marx transformed output prices but “left input prices proportional to values. Thus, each commodity had two different prices” [p. 231]. Solutions that transform inputs too were found soon after volume 3 appeared, but they keep only two of the three equalities [p. 231]. You will move the capital yourself in <a href="games/price.html">The Price of Production</a>.</p>` },
+
+  { title: "Primitive accumulation, and accumulation for its own sake",
+    pre: `<blockquote class="q">“In actual history it is notorious that conquest, enslavement, robbery, murder, briefly force, play the part. . . . The methods of primitive accumulation are anything but idyllic.” [p. 233]</blockquote>`,
+    ask: { q: "Marx is attacking the economists' account of how there came to be owners of capital on one side and propertyless workers on the other. Which account?",
+      choices: [
+        { ok: true, t: "That long ago a diligent, frugal elite saved, while lazy people spent everything.",
+          fb: "Marx compared this story to “original sin in theology.” Hunt names who told it: “Malthus, Say, Senior, Bastiat, and even Mill” [p. 233]." },
+        { t: "That the state's power hastened the change from feudalism to capitalism.",
+          fb: "That is Marx's own account, not the one he attacks. He says the colonies, the national debt, taxation, and protection “all employ the power of the State” to hasten the transition [p. 234]." },
+        { t: "That gold and silver from America created the first great fortunes.",
+          fb: "That too is in Marx's own list of the sources of early fortunes, along with the looting of the East Indies and the slave trade [p. 234]." },
+        { t: "That capital is produced by labour.",
+          fb: "Marx agreed that capital is produced by labour. The passage is about something else: how the two classes, owners and propertyless, came into existence [p. 233]." } ] },
+    body: `
+      <p>Marx called the creation of the two classes <strong>primitive accumulation</strong>, and said its history was “written in the annals of mankind in letters of blood and fire” [p. 233]. In England, “the robbery of common lands” and the conversion of feudal property into private property drove people off the land their families had worked [pp. 233–34]. With no jobs waiting, they “were turned en masse into beggars, robbers and vagabonds,” and were “whipped, branded, tortured by laws grotesquely terrible” until they accepted “the discipline necessary for the wage system” [p. 234].</p>
+      <p>Once capitalist production is “on its own legs,” the law of private property does the work force once did: it “not only maintains this separation, but reproduces it on a continually extending scale” [p. 235]. The capitalist cannot stand still. Competitors keep finding better methods, and competition, Marx wrote, “compels him to keep constantly extending his capital, in order to preserve it, but extend it he cannot except by means of progressive accumulation” [p. 235].</p>
+      <p class="mb-0">One result is <strong>concentration</strong>. Competition “always ends in the ruin of many small capitalists, whose capitals partly pass into the hands of their conquerors, partly vanish,” and better technology raises the minimum capital needed to stay in business [p. 235]. Firms grow larger and owners fewer.</p>` },
+
+  { title: "The tendency of the rate of profit to fall",
+    pre: `<p>The capitalist measures profit against all his capital: r = s/(c + v). Divide top and bottom by v [p. 236]:</p>
+          <div class="formula">r = (s/v) ÷ (c/v + 1)</div>
+          <p>s/v is the rate of surplus value; c/v is the <strong>organic composition of capital</strong>, the quantity of means of production per worker in value terms. With s/v = <strong>1.5</strong> and c/v = <strong>2</strong>, r = 1.5 ÷ 3 = 50%. Accumulation brings in more machinery for each worker, and c/v rises to <strong>4</strong>.</p>`,
+    ask: { kind: "num", q: "If s/v stays at 1.5, what is the rate of profit now? (in percent)",
+      answer: 30, tol: 0.05, unit: "%",
+      misses: [
+        { when: v => Math.abs(v - 37.5) < 0.1, fb: "37.5% is 1.5 ÷ 4. Add 1 to the organic composition: the divisor is c/v + 1 = 5." },
+        { when: v => Math.abs(v - 0.3) < 0.001, fb: "Right number, wrong unit: 0.3 is 30%. Type it as a percent." },
+        { when: v => Math.abs(v - 50) < 0.1, fb: "50% was the rate before. The same surplus value is now spread over more capital." },
+        { when: v => Math.abs(v - 75) < 0.1, fb: "75% is 1.5 ÷ 2, the old composition without the 1. Use c/v + 1 = 5." } ],
+      reveal: "r = 1.5 ÷ (4 + 1) = 0.30 = 30%.",
+      fbRight: "1.5 ÷ 5 = 30%. Only variable capital creates surplus value, so the same surplus labour is spread over a larger total capital." },
+    body: `
+      <p>Here Marx joined Smith, Ricardo, and Mill, and later Keynes, in holding that accumulation makes the rate of profit tend to fall [p. 237]. Two things it does not mean: a fall in total profit, which can keep rising as capital grows, or a fall in profit's share of output [p. 237]. And because capitalists push back, the fall does “not manifest itself in an absolute form, but rather as a tendency toward a progressive fall.” Hunt lists four counteracting influences [pp. 237–38]:</p>
+      <div class="four">
+        <div><b>Intensify exploitation</b>Longer days and faster work raise s/v.</div>
+        <div><b>Wages below value</b>Pay below the value of labour power, helped by a surplus of workers.</div>
+        <div><b>Cheapen constant capital</b>Better ways of making machines keep the value of c from rising as fast as its physical volume.</div>
+        <div><b>Foreign trade</b>Higher profits abroad, and cheaper necessities that shrink v.</div>
+      </div>
+      <p>The last, Hunt says, became a basis for later theories of imperialism: capitalism's “need for an ever-expanding market” [p. 238].</p>
+      <p class="mb-0">Hunt's criticism [p. 238]: Marx did not connect s/v to c/v. The technical change that raises c/v can also make workers' necessities cheaper, raising s/v even while real wages rise, and perhaps enough to raise the rate of profit. Play the counteracting influences yourself in <a href="games/rate.html">The Falling Rate of Profit</a>.</p>` },
+
+  { title: "The reserve army, crises, and misery",
+    pre: `<p>Nearly all the classical economists held that wages tend toward subsistence, and Malthus explained it by population: higher wages, more children, more workers. Marx “totally rejected Malthus's principle of population.” “Every special historic mode of production,” he argued, “has its own special laws of population historically valid within its limits alone” [p. 238].</p>`,
+    ask: { q: "What, for Marx, keeps wages near the socially defined subsistence under capitalism?",
+      choices: [
+        { ok: true, t: "Labour-saving machinery, which keeps refilling an industrial reserve army of the unemployed.",
+          fb: "The reserve army “belongs to capital quite as absolutely as if the latter had bred it at its own cost” [p. 239]. When a boom drains it and wages rise, capitalists bring in labour-saving machinery, and the displaced workers refill it." },
+        { t: "Workers have more children whenever wages rise.",
+          fb: "That is Malthus's mechanism, which Marx rejected outright. His reserve army is made by capital, “independently of the limits of the actual increase of population” [p. 239]." },
+        { t: "A fixed wages fund, divided among the workers.",
+          fb: "That is the doctrine Mill gave up in 1869. Marx's mechanism is competition from the unemployed, not a fund set aside in advance." },
+        { t: "Laws that fix maximum wages.",
+          fb: "Marx described brutal labour laws in the transition from feudalism [p. 234]. In developed capitalism the mechanism is economic: unemployed workers competing for jobs [p. 239]." } ] },
+    body: `
+      <p>The same machinery prepares a <strong>crisis</strong> [pp. 239–40]. Output grows while wages are held down, so consumer demand lags. Marx divided the economy into two departments, one making means of production and one making consumer goods, and showed that steady growth needs the exchange between them to balance. After a labour-saving boom it does not: consumer-goods firms have too much capacity, so they cancel orders for machines; the machine-makers lay off workers; wages and consumer demand fall further. The result is “a general glut, or surfeit of commodities, in both sectors.” Marx spoke of “a decennial cycle” of activity, “production at high pressure, crisis and stagnation” [p. 240].</p>
+      <p>Last, <strong>alienation</strong> and <strong>increasing misery</strong> [pp. 240–43]. The worker's product, his work, and whether he works at all are decided by others' profit calculations. Marx said the lot of the labourer must grow worse “be his payment high or low.” Hunt stresses that this is not a forecast of falling wages; Marx expected wages to rise. A higher wage “only means, in fact, that the length and weight of the golden chain the wage-worker has already forged for himself, allow of a relaxation of the tension of it” [p. 242].</p>
+      <p class="mb-0">Marx expected the workers to end the system: “The expropriators are expropriated” [p. 243]. That is his answer to the course question: exchange is harmonious only on the surface, and the conflict beneath it is built into capitalism. Follow the crisis round by round in <a href="games/schemes.html">Two Departments</a>.</p>` },
+];
+
+const NUMS = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"];
+let solved = Ledger.note("ideas-solved") || [];
+const host = document.getElementById("ideas");
+
+function progress() {
+  const n = solved.length;
+  document.getElementById("pbar").style.width = (n / IDEAS.length * 100) + "%";
+  document.getElementById("ptext").textContent = n === IDEAS.length
+    ? "All ten ideas opened. Seal earned."
+    : `${n} of ${IDEAS.length} ideas opened · the next one opens when you solve this one`;
+}
+
+// The first unsolved idea is "current"; everything after it stays closed.
+function buildCard(i) {
+  const idea = IDEAS[i];
+  const next = IDEAS.findIndex((_, k) => !solved.includes(k));
+  const isSolved = solved.includes(i), isCurrent = i === next;
+  const card = document.createElement("article");
+  card.className = "card idea" + (isSolved ? " solvedcard" : isCurrent ? "" : " locked");
+  card.id = "idea-" + (i + 1);
+  card.innerHTML = `<h3><span class="num">${NUMS[i]}</span><span class="t">${isSolved || isCurrent ? idea.title : "A closed idea"}</span></h3>
+    <div class="state">${isSolved ? "✓ Opened" : isCurrent ? "Solve to open" : `Opens after idea ${NUMS[i - 1]}`}</div>`;
+  if (isSolved) {
+    card.insertAdjacentHTML("beforeend", (idea.pre || "") + `<div class="idea-body">${idea.body}</div>`);
+  } else if (isCurrent) {
+    card.insertAdjacentHTML("beforeend", (idea.pre || "") + `<div class="slot"></div><div class="idea-body hidden"></div>`);
+    const slot = card.querySelector(".slot"), body = card.querySelector(".idea-body");
+    const done = () => {
+      if (!solved.includes(i)) solved.push(i);
+      Ledger.note("ideas-solved", solved);
+      body.innerHTML = idea.body; Learn.open(body);
+      card.classList.add("solvedcard"); card.querySelector(".state").textContent = "✓ Opened";
+      progress();
+      if (solved.length === IDEAS.length) Ledger.complete("ideas");
+      // open the following idea in place, leaving this one (and its feedback) on screen
+      const nxt = document.getElementById("idea-" + (i + 2));
+      if (nxt) nxt.replaceWith(buildCard(i + 1));
+    };
+    const o = Object.assign({ label: "Your answer first", onSolve: done }, idea.ask);
+    idea.ask.kind === "num" ? Learn.num(slot, o) : Learn.mcq(slot, o);
+  }
+  return card;
+}
+IDEAS.forEach((idea, i) => host.append(buildCard(i)));
+progress();
+</script>
+</body>
+</html>

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Examination</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Pinyon+Script&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .exam { max-width: 820px; }
+    .qhead { display: flex; justify-content: space-between; gap: 10px; color: var(--ink-soft); font-size: .9rem; margin-bottom: 10px; }
+    .dots { display: flex; gap: 5px; margin-bottom: 18px; }
+    .dots span { flex: 1; height: 6px; border-radius: 3px; background: var(--rule); }
+    .dots span.ok { background: var(--right); } .dots span.no { background: var(--wrong); } .dots span.now { background: var(--accent); }
+    .q { font-size: 1.08rem; }
+    .kind { font: 700 .75rem var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+    .review { margin-top: 18px; }
+    .review li { margin-bottom: 14px; }
+    .review .given { color: var(--wrong); }
+    .cert { text-align: center; padding: 48px 32px; border: 3px double var(--accent); border-radius: 4px; background: radial-gradient(circle at 50% 0%, #303038, #1d1d21 70%); }
+    @media (max-width: 520px) { .cert { padding: 32px 16px; } }
+    .cert .t { font: 400 clamp(2.2rem, 7vw, 3.2rem)/1.1 var(--f-script); color: var(--accent); margin: 10px 0; }
+    .cert .nm { font: 600 clamp(1.6rem, 5vw, 2.2rem) var(--f-display); border-bottom: 1px solid var(--rule); display: inline-block; min-width: 60%; padding: 0 12px 4px; margin: 10px 0 18px; overflow-wrap: anywhere; }
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      body::before { display: none; }
+      .site-header, .site-footer, .noprint, .page-head { display: none !important; }
+      .card { box-shadow: none; border: none; background: #fff; }
+      .cert { border-color: #000; background: #fff; color: #000; }
+      .cert .t, .cert .eyebrow, .cert .muted { color: #000; }
+    }
+  </style>
+</head>
+<body data-root="../" data-step="exam">
+<main class="wrap exam">
+  <header class="page-head" style="padding-bottom:16px">
+    <p class="eyebrow"><a href="../play.html" style="text-decoration:none">Play and Learn</a> · The Examination</p>
+    <h1>The Examination</h1>
+    <p class="lede">Twelve questions, one attempt each: six computations on the site's models of Marx and six on ideas. The numbers are drawn fresh every time, so the only way through is to know how the models work. Ten right earns the certificate. A calculator helps.</p>
+  </header>
+  <div class="card" id="box"></div>
+</main>
+<script src="../js/site.js"></script>
+<script src="../js/learn.js"></script>
+<script src="../js/econ.js"></script>
+<script>
+(function () {
+if (document.body.dataset.locked) return;
+const $ = id => document.getElementById(id);
+
+// ---- pure (tested in node) ----
+const fm = Econ.fmt, R = Econ.rnd, pick = Econ.pick;
+const r4 = v => Math.round(v * 10000) / 10000;
+const f1 = v => fm(v, 1), f2 = v => fm(v, 2), f4 = v => fm(v, 4);
+// num: {kind, q, answer, tol, unit, explain}   mcq: {kind, q, choices:[{t, ok}], explain}
+const CALC = {
+  sv() {
+    const n = pick([3, 4, 5, 6]), d = n + pick([4, 5, 6, 7, 8]);
+    const D = Econ.day({ n, d });
+    return { kind: "Surplus value",
+      q: `The goods a worker's family needs for one day take <strong>${n}</strong> hours of labour to produce. The working day is <strong>${d}</strong> hours. What is the rate of surplus value, s/v? (two decimals)`,
+      answer: D.e, tol: 0.006,
+      explain: `The value of a day's labour power is ${n} hours (necessary labour). The remaining ${d} − ${n} = ${d - n} hours are surplus labour. s/v = ${d - n} ÷ ${n} = <strong>${f2(D.e)}</strong>: for every hour worked for himself, the worker works ${f2(D.e)} hours for the capitalist (Hunt p. 221).` };
+  },
+  dayNeeded() {
+    const n = pick([3, 4, 5]), e = pick([1, 1.5, 2]);
+    return { kind: "The working day",
+      q: `Necessary labour is <strong>${n}</strong> hours a day. How long must the working day be for the rate of surplus value to reach <strong>${e}</strong>? (hours)`,
+      answer: n * (1 + e), tol: 0.01,
+      explain: `s/v = (d − ${n}) ÷ ${n} = ${e}, so d − ${n} = ${f2(n * e)} and d = <strong>${f2(n * (1 + e))}</strong> hours. Lengthening the day raises s/v without changing the value of labour power; that is why, Marx argued, capital pressed against every limit of the working day (Hunt pp. 221–222).` };
+  },
+  value() {
+    const c = R(20, 60), v = R(10, 40), s = R(10, 40);
+    return { kind: "Value",
+      q: `To make a batch of cloth, a capitalist uses up wool and wear on looms worth <strong>${c}</strong> hours of past labour, and buys labour power worth <strong>${v}</strong> hours. The workers add enough labour to create surplus value of <strong>${s}</strong> hours. What is the value of the cloth, in hours?`,
+      answer: c + v + s, tol: 0.001,
+      explain: `Constant capital passes on only its own value: ${c}. Labour power is replaced (${v}) and adds surplus value (${s}). Value = c + v + s = ${c} + ${v} + ${s} = <strong>${c + v + s}</strong> hours (Hunt p. 220).` };
+  },
+  rate() {
+    const c = pick([60, 70, 80, 90, 120, 150]), v = pick([20, 25, 30, 40, 50]), s = pick([15, 20, 25, 30, 40]);
+    return { kind: "The rate of profit",
+      q: `A capital consists of <strong>${c}</strong> constant capital and <strong>${v}</strong> variable capital, and produces surplus value of <strong>${s}</strong>. What is the rate of profit, in percent? (one decimal)`,
+      answer: s / (c + v) * 100, tol: 0.06, unit: "%",
+      explain: `r = s ÷ (c + v) = ${s} ÷ ${c + v} = <strong>${f1(s / (c + v) * 100)}%</strong>. The rate of surplus value here is ${s} ÷ ${v} = ${f2(s / v)}: profit is reckoned on the whole capital, though only the variable part creates surplus value (Hunt p. 236).` };
+  },
+  ratios() {
+    const e = pick([1, 1.5, 2]), k1 = pick([2, 3, 4]), k2 = k1 + pick([1, 2, 3]);
+    return { kind: "The falling rate of profit",
+      q: `The rate of surplus value stays at <strong>${e}</strong> while accumulation raises the organic composition of capital, c/v, from <strong>${k1}</strong> to <strong>${k2}</strong>. What is the rate of profit afterwards, in percent? (one decimal)`,
+      answer: Econ.fromRatios(e, k2) * 100, tol: 0.06, unit: "%",
+      explain: `r = (s/v) ÷ (c/v + 1). Before: ${e} ÷ ${k1 + 1} = ${f1(Econ.fromRatios(e, k1) * 100)}%. After: ${e} ÷ ${k2 + 1} = <strong>${f1(Econ.fromRatios(e, k2) * 100)}%</strong>. With s/v unchanged, a higher c/v spreads the same surplus value over more capital (Hunt pp. 236–237).` };
+  },
+  average() {
+    const rows = [0, 1, 2].map(() => ({ c: pick([50, 60, 70, 80, 90]), s: pick([10, 15, 20, 25, 30]) })).map(r => Object.assign(r, { v: 100 - r.c }));
+    const R0 = rows.reduce((a, r) => a + r.s, 0) / 300;
+    return { kind: "The transformation",
+      q: `Three industries each advance a capital of 100: ${rows.map((r, i) => `industry ${["A", "B", "C"][i]} <strong>${r.c}c + ${r.v}v</strong> producing <strong>${r.s}</strong> of surplus value`).join("; ")}. Competition equalises the rate of profit. What is the general (average) rate of profit, in percent? (one decimal)`,
+      answer: R0 * 100, tol: 0.06, unit: "%",
+      explain: `Total surplus value ${rows.map(r => r.s).join(" + ")} = ${rows.reduce((a, r) => a + r.s, 0)}, over a total capital of 300: <strong>${f1(R0 * 100)}%</strong>. Each industry now earns that rate on its capital, whatever surplus value its own workers created (Hunt pp. 227–228).` };
+  },
+  price() {
+    const i = R(0, 4), T = Econ.transform(), r = T.rows[i];
+    return { kind: "The transformation",
+      q: `In Marx's table, industry <strong>${r.name}</strong> advances ${r.c}c + ${r.v}v, uses up ${r.cu} of its constant capital, and its workers create ${r.s} of surplus value. The general rate of profit is 22%. What is its price of production?`,
+      answer: r.price, tol: 0.01,
+      explain: `Cost of production = ${r.cu} + ${r.v} = ${r.cost}. Profit at the general rate = 22% × 100 = 22. Price of production = <strong>${f2(r.price)}</strong>, against a value of ${r.value}: a deviation of ${r.deviation > 0 ? "+" : ""}${f2(r.deviation)} (Hunt Tables 9.1 and 9.2).` };
+  },
+  schema() {
+    const vI = pick([800, 1000, 1200, 1500]), sI = vI * pick([1, 1.5]), cI = 4 * vI;
+    return { kind: "Two departments",
+      q: `Department I, making means of production, produces ${fm(cI)}c + ${fm(vI)}v + ${fm(sI)}s. All surplus value is consumed (simple reproduction). How much constant capital must Department II, making consumer goods, use for the exchange between the departments to balance?`,
+      answer: vI + sI, tol: 0.5,
+      explain: `Workers and capitalists of Department I spend vI + sI = ${fm(vI)} + ${fm(sI)} = ${fm(vI + sI)} on consumer goods; Department II must buy the same value of means of production from Department I. So cII = <strong>${fm(vI + sI)}</strong>. Marx's own schema: 1000v + 1000s in I balances 2000c in II (Capital, vol. II).` };
+  },
+};
+const IDEAS = {
+  power: [
+    { q: "Where, for Marx, does surplus value come from if every commodity, including labour power, is bought and sold at its value?", choices: [
+        { ok: true, t: "From the difference between the value of labour power and the value that labour, once at work, creates." },
+        { t: "From capitalists buying below value and selling above it." },
+        { t: "From the productivity of machines, which add more value than they cost." }],
+      explain: "Labour power, the capacity to work, is sold at the value of the worker's subsistence; the labour actually extracted creates more. Buying cheap and selling dear only moves value between capitalists, and machines pass on only their own value (Hunt pp. 215–220)." },
+    { q: "Constant capital is called “constant” because…", choices: [
+        { ok: true, t: "it transfers only its own value to the product, without adding new value." },
+        { t: "its price never changes." },
+        { t: "capitalists never sell it." }],
+      explain: "Tools, machines, buildings and materials pass on the labour already embodied in them; only labour power, variable capital, adds more value than it costs (Hunt p. 220)." },
+  ],
+  labour: [
+    { q: "What labour, for Marx, determines a commodity's value?", choices: [
+        { ok: true, t: "Socially necessary abstract labour: the time needed under normal conditions, with average skill and intensity." },
+        { t: "The hours actually worked by the particular worker who made it, however slow." },
+        { t: "The useful, concrete labour that gives it its particular use." }],
+      explain: "“The labour-time socially necessary is that required to produce an article under normal conditions of production, and with the average degree of skill and intensity prevalent at the time” (Hunt p. 209). Useful labour makes use values; abstract labour makes value." },
+    { q: "Why, for Marx, does the market appear to be a world of equality and freedom?", choices: [
+        { ok: true, t: "Seen only as exchangers, buyer and seller are formally equal owners who trade voluntarily; the relations of production stay out of view." },
+        { t: "Because markets really do give each class an equal share of the product." },
+        { t: "Because money is a neutral veil with no social meaning." }],
+      explain: "In exchange “there is absolutely no distinction between them”; the worker spending 3s. appears to the seller just as the king does (Hunt p. 205). The inequality lies in production, which economists from Bastiat on left out." },
+  ],
+  circuit: [
+    { q: "What distinguishes M–C–M′ from C–M–C?", choices: [
+        { ok: true, t: "C–M–C is selling in order to buy, and ends with a use value; M–C–M′ is buying in order to sell, and makes sense only if M′ is larger than M." },
+        { t: "C–M–C uses money and M–C–M′ is barter." },
+        { t: "They are the same process seen from the two sides of one sale." }],
+      explain: "Money that circulates as M–C–M “is thereby transformed into, becomes capital” (Hunt p. 212). The question is then where the increment comes from." },
+    { q: "What, for Marx, was “primitive accumulation”?", choices: [
+        { ok: true, t: "The historical, often violent, creation of a propertyless working class and a propertied capitalist class." },
+        { t: "The saving of a thrifty elite while others spent their substance." },
+        { t: "The first capital invested in each new factory." }],
+      explain: "Marx mocked the thrift story as political economy's “original sin”; in actual history “conquest, enslavement, robbery, murder, briefly force, play the part” (Hunt p. 233)." },
+  ],
+  transform: [
+    { q: "In Marx's transformation tables, which three conditions hold together?", choices: [
+        { ok: true, t: "Equal profit rates in every industry; total prices equal total values; total profit equals total surplus value." },
+        { t: "Prices equal values in every industry; profit rates differ; total profit exceeds total surplus value." },
+        { t: "Equal rates of surplus value; equal organic compositions; equal prices." }],
+      explain: "Hunt p. 230. The flaw Marx himself noted is that inputs stay valued at values while outputs are priced; later solutions that transform inputs too keep only two of the three equalities (p. 231)." },
+    { q: "When values are transformed into prices of production, which industries sell above value?", choices: [
+        { ok: true, t: "Those with a higher-than-average organic composition of capital." },
+        { t: "Those with the most workers per unit of capital." },
+        { t: "Those with the highest rate of surplus value." }],
+      explain: "Competition transfers surplus value from industries with low c/v to those with high c/v, so that every capital earns the average rate (Hunt pp. 227–228). In Marx's table, industry V (95c + 5v) sells at 37 against a value of 20." },
+  ],
+  falling: [
+    { q: "Which is <em>not</em> one of the counteracting influences Hunt lists against the falling rate of profit?", choices: [
+        { ok: true, t: "Raising wages above the value of labour power." },
+        { t: "Cheapening the elements of constant capital." },
+        { t: "Foreign trade." }],
+      explain: "The four are: intensifying exploitation, depressing wages below the value of labour power, cheapening constant capital, and foreign trade (Hunt p. 237). Raising wages would lower the rate of surplus value." },
+    { q: "Hunt's main criticism of Marx's falling-rate argument is that…", choices: [
+        { ok: true, t: "the same technical change that raises c/v can cheapen wage goods and raise s/v, which may offset or even reverse the fall." },
+        { t: "the rate of profit has never fallen in any period." },
+        { t: "Marx confused the rate of profit with the rate of interest." }],
+      explain: "Marx failed “to discuss the relationship between the rate of surplus value and the organic composition of capital” (Hunt p. 238)." },
+  ],
+  crisis: [
+    { q: "In Marx's account of crises as Hunt gives it, what starts the downturn?", choices: [
+        { ok: true, t: "A structural imbalance between the capacities of the two departments and the division of income between wages and profits." },
+        { t: "A sudden fall in the supply of money, with no cause in production." },
+        { t: "Workers saving too much of their wages." }],
+      explain: "Labour-saving investment holds wages down; consumer-goods capacity outruns demand; orders for machines are cancelled; the decline spreads to both sectors (Hunt pp. 239–240)." },
+    { q: "What keeps wages near the socially defined subsistence, for Marx?", choices: [
+        { ok: true, t: "The industrial reserve army of the unemployed, replenished by labour-saving machinery." },
+        { t: "Malthus's principle of population." },
+        { t: "A wages fund fixed in advance by capitalists." }],
+      explain: "Marx rejected Malthus: “Every special historic mode of production … has its own special laws of population” (Hunt p. 238). The reserve army is “a necessary product of accumulation” (p. 239)." },
+  ],
+};
+function build() {
+  const calc = Learn.shuffle(Object.keys(CALC)).slice(0, 6).map(k => Object.assign({ id: k }, CALC[k]()));
+  const ideas = Object.keys(IDEAS).map(k => Object.assign({ id: k, kind: "Ideas" }, pick(IDEAS[k])));
+  return Learn.shuffle(calc.concat(ideas));
+}
+const isRight = (q, v) => Math.abs(v - q.answer) <= (q.tol || 0.001);
+// ---- end pure ----
+
+let qs, i, right;
+function start() { qs = build(); i = 0; right = 0; ask(); }
+function dots() { return `<div class="dots">${qs.map((q, k) => `<span class="${k < i ? (q.ok ? "ok" : "no") : k === i ? "now" : ""}"></span>`).join("")}</div>`; }
+function ask() {
+  const q = qs[i];
+  $("box").innerHTML = dots() + `<div class="qhead"><span>Question ${i + 1} of ${qs.length} · <span class="kind">${q.kind}</span></span><span>${right} right so far</span></div>
+    <div class="q">${q.q}</div><div id="ans" style="margin-top:12px"></div><div class="feedback" id="fb"></div><div id="nx"></div>`;
+  const finish = ok => {
+    q.ok = ok; if (ok) right++;
+    $("fb").className = "feedback show " + (ok ? "good" : "bad");
+    $("fb").innerHTML = `<strong>${ok ? "Right." : "Wrong."}</strong> ${q.explain}`;
+    $("nx").innerHTML = `<button class="btn primary" style="margin-top:12px">${i + 1 < qs.length ? "Next question" : "See result"}</button>`;
+    $("nx").querySelector("button").onclick = () => { i++; i < qs.length ? ask() : result(); };
+  };
+  if (q.choices) {
+    const ch = Learn.shuffle(q.choices);
+    $("ans").innerHTML = `<div class="choices">${ch.map((c, k) => `<button type="button" data-k="${k}"><span class="key">${"ABC"[k]}</span> ${c.t}</button>`).join("")}</div>`;
+    $("ans").querySelectorAll("button").forEach(b => b.onclick = () => {
+      const c = ch[+b.dataset.k];
+      $("ans").querySelectorAll("button").forEach((x, k) => { x.disabled = true; if (ch[k].ok) x.classList.add("right"); });
+      if (!c.ok) b.classList.add("wrong");
+      q.given = c.t;
+      finish(!!c.ok);
+    });
+  } else {
+    $("ans").innerHTML = `<div class="numrow"><input type="number" step="any" inputmode="decimal" id="v" aria-label="Your answer"> <span class="muted">${q.unit || ""}</span> <button type="button" class="btn small primary" id="sub">Submit</button></div>`;
+    const sub = () => {
+      const v = parseFloat($("v").value); if (isNaN(v)) return;
+      $("v").disabled = $("sub").disabled = true;
+      q.given = String(v);
+      finish(isRight(q, v));
+    };
+    $("sub").onclick = sub; $("v").addEventListener("keydown", e => e.key === "Enter" && sub()); $("v").focus();
+  }
+}
+function review() {
+  const wrong = qs.filter(q => !q.ok);
+  if (!wrong.length) return "";
+  return `<div class="review"><h3>Worked answers to the ones you missed</h3><ol>${wrong.map(q =>
+    `<li><div>${q.q}</div><div class="given">You answered: ${q.given}</div><div class="muted">${q.explain}</div></li>`).join("")}</ol></div>`;
+}
+function result() {
+  const pass = right >= 10;
+  if (!pass) {
+    $("box").innerHTML = dots() + `<h2>${right} of ${qs.length}</h2><p>The certificate needs 10. Surplus value and the working day go back to <a href="day.html">The Working Day</a>, prices of production to <a href="price.html">The Price of Production</a>, the rate of profit to <a href="rate.html">The Falling Rate of Profit</a>, the two departments to <a href="schemes.html">Two Departments</a>, and ideas to <a href="../ideas.html">Key Ideas</a>. The next attempt uses new numbers.</p>
+      <button class="btn primary" id="again">Sit the examination again</button>` + review();
+    $("again").onclick = start; return;
+  }
+  Ledger.complete("exam", { right });
+  const saved = Ledger.note("cert-name") || "";
+  const date = new Date().toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
+  $("box").innerHTML = `<div class="noprint">${dots()}<p><strong>${right} of ${qs.length}.</strong> Passed. Type your name for the certificate (it stays in this browser), then print.</p>
+      <div class="numrow" style="margin-bottom:20px"><input type="text" id="nm" placeholder="Your name" style="width:16em;max-width:100%" aria-label="Your name"><button type="button" class="btn small" id="print">Print certificate</button></div></div>
+    <div class="cert">
+      <div class="eyebrow">A History of Economic Thought · Build 5</div>
+      <div class="t">Certificate in the Critique of Political Economy</div>
+      <p>This is to certify that</p>
+      <div class="nm" id="nmout"></div>
+      <p style="max-width:52ch;margin:0 auto 14px">can find the rate of surplus value in a working day, turn values into prices of production at the general rate of profit, explain why the rate of profit tends to fall and what counteracts it, balance Marx's two departments, and say why Marx finds conflict where the economists of exchange saw harmony.</p>
+      <p class="muted">${right} of ${qs.length} on the Examination · ${date}</p>
+    </div>
+    <div class="noprint">${review()}<p style="margin-top:18px"><a href="../index.html#ledger">Back to your ledger</a></p></div>`;
+  $("nm").value = saved;
+  $("nmout").textContent = saved || " ";
+  $("nm").oninput = () => { $("nmout").textContent = $("nm").value || " "; Ledger.note("cert-name", $("nm").value); };
+  $("print").onclick = () => window.print();
+}
+start();
+})();
+</script>
+</body>
+</html>

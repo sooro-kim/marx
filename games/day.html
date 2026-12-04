@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Working Day</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Pinyon+Script&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .game { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px; align-items: start; }
+    @media (max-width: 960px) { .game { grid-template-columns: minmax(0, 1fr); } }
+    .act { font: 400 2.6rem/1 var(--f-script); color: var(--accent); }
+    .event { padding: 12px 16px; background: var(--paper-2); border-left: 3px solid var(--accent); border-radius: 6px; margin: 10px 0; }
+    .event.law { border-left-color: var(--v); }
+    .event p:last-child { margin-bottom: 0; }
+    .rules { font-size: .92rem; }
+    .rules p { margin-bottom: .6em; }
+    .tally { font: 700 1rem var(--f-display); color: var(--ink-soft); text-align: right; }
+    .tally b { color: var(--accent); font-size: 1.3rem; }
+    .card-title { font: 700 .78rem var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 6px; }
+    .dialwrap { display: flex; flex-direction: column; align-items: center; }
+    .dial { width: 100%; max-width: 320px; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .dial.live { cursor: grab; }
+    .dial.live:active { cursor: grabbing; }
+    .dial .rim { fill: var(--paper-2); stroke: var(--rule); stroke-width: 1.5; }
+    .dial .w-nec { fill: var(--v); }
+    .dial .w-sur { fill: var(--s); }
+    .dial .w-rest { fill: var(--paper-3); }
+    .dial .tick { stroke: var(--bg); stroke-width: 1.5; }
+    .dial .lab { fill: var(--ink-soft); font-size: 13px; text-anchor: middle; dominant-baseline: middle; }
+    .dial .hand { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+    .dial .knob { fill: var(--ink-soft); stroke: var(--bg); stroke-width: 2; }
+    .dial .knob.live { fill: var(--price); }
+    .dial .nmark { fill: var(--bg); stroke: var(--v); stroke-width: 3; }
+    .dial .nmark.live { fill: var(--price); stroke: var(--bg); stroke-width: 2; }
+    .dial .ctr { fill: var(--ink); font: 700 26px var(--f-display); text-anchor: middle; }
+    .dial .ctr2 { fill: var(--ink-soft); font-size: 12px; text-anchor: middle; }
+    .dialctl, .caller { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin-top: 6px; }
+    .caller { justify-content: flex-start; margin: 8px 0 4px; }
+    .tb, .dialctl button, .caller button, .sortcard .two button { min-width: 48px; height: 36px; border-radius: 8px; border: 1.5px solid var(--rule); background: var(--paper-2); color: var(--ink); font: 700 .92rem var(--f-body); cursor: pointer; }
+    .dialctl button:hover:not(:disabled), .caller button:hover:not(:disabled), .sortcard .two button:hover:not(:disabled) { border-color: var(--accent); }
+    .dialctl button:disabled, .caller button:disabled, .sortcard .two button:disabled { opacity: .55; cursor: default; }
+    .dialnote { font-size: .88rem; color: var(--ink-soft); text-align: center; margin: 6px 0 0; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; font-size: .85rem; color: var(--ink-soft); margin-top: 6px; }
+    .books { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .93rem; }
+    .books td, .books th { padding: 6px 6px; border-bottom: 1px solid var(--rule); text-align: right; }
+    .books td:first-child, .books th:first-child { text-align: left; }
+    .books th { font-family: var(--f-display); color: var(--ink-soft); }
+    .books tr.tot td { font-weight: 700; border-top: 1.5px solid var(--ink-soft); }
+    .books .q { color: var(--accent); font-weight: 700; }
+    .pred { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    .pred td { padding: 7px 4px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+    .pred .opts { display: flex; gap: 6px; justify-content: flex-end; }
+    .pred .opts button { width: 44px; height: 38px; border-radius: 8px; border: 1.5px solid var(--rule); background: var(--paper-2); color: var(--ink); font: 700 1.1rem var(--f-body); cursor: pointer; }
+    .pred .opts button:hover:not(:disabled) { border-color: var(--accent); }
+    .pred .opts button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .pred .opts button.correct { outline: 2px solid var(--right); outline-offset: 1px; }
+    .pred .opts button:disabled { cursor: default; }
+    .pred .mark { width: 26px; text-align: center; font-weight: 700; }
+    .pred .why { font-size: .9rem; color: var(--ink-soft); padding-top: 0; }
+    .sortcard { padding: 10px 14px; border: 1.5px solid var(--rule); border-radius: 8px; background: var(--paper); margin: 8px 0; }
+    .sortcard.ok { border-color: var(--right); }
+    .sortcard.miss { border-color: var(--wrong); }
+    .sortcard .two { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .sortcard .two button { flex: 1 1 150px; height: auto; min-height: 38px; }
+    .sortcard .two button.right { border-color: var(--right); background: rgba(166, 224, 142, .14); opacity: 1; }
+    .sortcard .two button.wrong { border-color: var(--wrong); text-decoration: line-through; opacity: 1; }
+    .sortcard .why { font-size: .9rem; color: var(--ink-soft); margin-top: 6px; }
+    .caller .pnow { font: 700 1.5rem var(--f-display); font-variant-numeric: tabular-nums; min-width: 2.6em; text-align: center; color: var(--price); }
+  </style>
+</head>
+<body data-root="../" data-step="g-day">
+<main class="wrap">
+  <header class="page-head" style="padding-bottom:16px">
+    <p class="eyebrow"><a href="../play.html" style="text-decoration:none">Play and Learn</a> · Game 1</p>
+    <h1>The Working Day</h1>
+    <p class="lede">Every exchange in this game is fair: each thing sells at its value. Yet the man who starts with money ends with more. Find where the extra comes from, then drag the factory clock and watch it grow, shrink and grow again through the struggle over the length of the day.</p>
+  </header>
+
+  <div class="game">
+    <div>
+      <div class="card">
+        <p class="card-title">The factory clock: one working day</p>
+        <div class="dialwrap">
+          <svg class="dial" id="dial" viewBox="-10 -10 320 320" role="slider" tabindex="0" aria-label="Length of the working day"></svg>
+          <div class="dialctl" id="dialctl"></div>
+          <div class="legend"><span><span class="swatch v"></span>Necessary labour</span><span><span class="swatch s"></span>Surplus labour</span><span><span class="swatch" style="background:var(--paper-3)"></span>Rest of the 24 hours</span></div>
+          <p class="dialnote" id="dialnote"></p>
+        </div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <p class="card-title" id="booksTitle">The books</p>
+        <div class="table-scroll" id="books"></div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h3 style="font-size:1.15rem;margin-bottom:6px">The rules of this mill</h3>
+        <div class="rules">
+          <p><strong>Values are counted in hours of labour</strong>: the socially necessary labour time it takes to make a thing.</p>
+          <p><strong>n</strong> is the hours of labour needed to produce what the worker's family consumes in a day. That is the value of a day's labour power, <span class="k-v">v = n</span>.</p>
+          <p><strong>d</strong> is the length of the working day. The day's labour adds <strong>d</strong> hours of new value. <span class="k-s">Surplus value s = d − n</span>. The <strong>rate of surplus value</strong> is s/v.</p>
+          <p>Each hour of spinning uses up cotton and wear on the spindles that took <strong>2 hours</strong> to make, so <span class="k-c">c = 2 × d</span>. These means of production pass on their value to the yarn, and no more.</p>
+          <p class="muted" style="margin:0;font-size:.85rem">Hunt's example is n = 4 and d = 10 (Hunt &amp; Lautzenheiser, pp. 217–221). The 2 hours of cotton per hour, the merchants' numbers in Act I, the 14 and 11 hour days and the cheaper wage goods in Act III are ours. The limits set by the Factory Acts are the standard historical ones; Hunt does not give them (Marx tells the story in <em>Capital</em>, vol. I, ch. 10).</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+        <div class="act" id="act">Act I</div>
+        <div class="tally">Right first time <b id="tally">0</b>/<span id="of">0</span></div>
+      </div>
+      <div id="stage"></div>
+    </div>
+  </div>
+</main>
+<script src="../js/site.js"></script>
+<script src="../js/learn.js"></script>
+<script src="../js/econ.js"></script>
+<script>
+(function () {
+if (document.body.dataset.locked) return;
+const $ = id => document.getElementById(id);
+const fm = Econ.fmt;
+
+// ---- pure (tested in node) ----
+const C_PER_HOUR = 2;                    // ours: 2 hours of cotton and spindle wear per hour spun
+const DMIN = 1, DMAX = 18;               // Hunt: the capacity to work tops out at 14 to 18 hours a day [p. 218]
+const snap = h => Math.round(h * 2) / 2;
+const clampH = (h, lo, hi) => Math.min(hi, Math.max(lo, snap(h)));
+function books(n, d) {                   // one worker, one day; values in hours of labour
+  const c = C_PER_HOUR * d, D = Econ.day({ n, d, c });
+  return { n, d, c, v: D.v, s: D.s, e: D.e, created: D.newValue, M: c + D.v, M2: D.value };
+}
+const dir = (a, b) => Math.abs(a - b) < 1e-9 ? "=" : b > a ? "↑" : "↓";
+function changes(a, b) {
+  const A = books(a.n, a.d), B = books(b.n, b.d);
+  return { created: dir(A.created, B.created), v: dir(A.v, B.v), s: dir(A.s, B.s), e: dir(A.e, B.e) };
+}
+// Act I: three merchants. A owns wine worth 40 hours, B holds 60 in money, C owns cloth worth 30.
+// A sells the wine to B for p1, then buys C's cloth for p2 (p2 ≤ p1).
+const START = { A: 40, B: 60, C: 30 };
+function market(p1, p2) {
+  const A = 30 + p1 - p2, B = 40 + 60 - p1, C = p2;
+  return { A, B, C, total: A + B + C, dA: A - START.A, dB: B - START.B, dC: C - START.C };
+}
+// the 24-hour dial: 0 at the top, hours run clockwise
+function hoursAt(x, y) { let a = Math.atan2(x - 150, 150 - y); if (a < 0) a += 2 * Math.PI; return a / (2 * Math.PI) * 24; }
+function dragTo(raw, lo, hi) {           // a point past hi snaps to whichever end is nearer round the dial
+  if (raw > hi) raw = (raw - hi) < (24 - raw + lo) ? hi : lo;
+  return clampH(raw, lo, hi);
+}
+const sv = (n, d) => books(n, d).e;
+// ---- end pure ----
+
+let right = 0, asked = 0, a2r = 0, a2n = 0, mask = new Set(), hist = [];
+const dial = { n: 4, d: 8, mode: null, drag: false, onMove: null };
+function tally() { $("tally").textContent = right; $("of").textContent = asked; }
+const count = first => { asked++; if (first) right++; tally(); };
+const fh = h => Number.isInteger(h) ? fm(h) : fm(h, 1);
+const fe = e => String(+e.toFixed(3));
+
+// ---------- the dial ----------
+function pt(h, r) { const a = h / 24 * 2 * Math.PI; return [150 + r * Math.sin(a), 150 - r * Math.cos(a)]; }
+function wedge(h0, h1, r, cls) {
+  if (h1 - h0 <= 1e-9) return "";
+  const [x0, y0] = pt(h0, r), [x1, y1] = pt(h1, r);
+  return `<path class="${cls}" d="M150,150 L${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 ${h1 - h0 > 12 ? 1 : 0} 1 ${x1.toFixed(1)},${y1.toFixed(1)} Z"/>`;
+}
+function drawDial() {
+  const { n, d, mode } = dial, R = 118, nn = Math.min(n, d);
+  let s = `<circle cx="150" cy="150" r="${R + 6}" class="rim"/>` + wedge(0, nn, R, "w-nec") + wedge(nn, d, R, "w-sur") + wedge(d, 24, R, "w-rest");
+  for (let h = 0; h < 24; h++) { const [a, b] = pt(h, R), [c, e] = pt(h, h % 3 ? R - 7 : R - 14); s += `<line class="tick" x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${e.toFixed(1)}"/>`; }
+  for (let h = 0; h < 24; h += 3) { const [x, y] = pt(h, R + 19); s += `<text class="lab" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${h}</text>`; }
+  const [hx, hy] = pt(d, R), [kx, ky] = pt(d, R - 16), [mx, my] = pt(nn, R * .56);
+  s += `<line class="hand" x1="150" y1="150" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}"/>`;
+  s += `<circle class="nmark${mode === "n" ? " live" : ""}" cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${mode === "n" ? 11 : 6}"/>`;
+  s += `<circle class="knob${mode === "d" ? " live" : ""}" cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="${mode === "d" ? 12 : 8}"/>`;
+  s += `<circle cx="150" cy="150" r="44" fill="var(--paper)" opacity=".88"/><text class="ctr" x="150" y="152">${fh(d)} h</text><text class="ctr2" x="150" y="172">of work</text>`;
+  const svg = $("dial");
+  svg.innerHTML = s;
+  svg.classList.toggle("live", !!mode);
+  svg.setAttribute("aria-valuenow", mode === "n" ? n : d);
+  svg.setAttribute("aria-valuetext", `working day ${fh(d)} hours, necessary labour ${fh(nn)} hours`);
+  $("dialnote").innerHTML = mode === "d" ? "Drag the gold knob (or use the buttons) to set the end of the working day."
+    : mode === "n" ? "Drag the gold marker (or use the buttons) to set where necessary labour ends."
+    : `Necessary labour <strong class="k-v">${fh(nn)} h</strong> · surplus labour <strong class="k-s">${fh(d - nn)} h</strong>`;
+  $("dialctl").innerHTML = mode ? `<button type="button" data-k="-1">−1 h</button><button type="button" data-k="-0.5">−½ h</button><button type="button" data-k="0.5">+½ h</button><button type="button" data-k="1">+1 h</button>` : "";
+  $("dialctl").querySelectorAll("button").forEach(b => b.onclick = () => nudge(+b.dataset.k));
+}
+const limits = () => dial.mode === "n" ? [1, dial.d] : [Math.max(DMIN, 1), DMAX];
+function setDial(h) {
+  const [lo, hi] = limits();
+  if (dial.mode === "n") dial.n = clampH(h, lo, hi); else dial.d = clampH(h, lo, hi);
+  drawDial(); drawBooks(); dial.onMove && dial.onMove();
+}
+const nudge = k => dial.mode && setDial((dial.mode === "n" ? dial.n : dial.d) + k);
+(function wire() {
+  const svg = $("dial");
+  const at = e => { const r = svg.getBoundingClientRect(); return hoursAt((e.clientX - r.left) / r.width * 320 - 10, (e.clientY - r.top) / r.height * 320 - 10); };
+  const move = e => { const [lo, hi] = limits(); setDial(dragTo(at(e), lo, hi)); };
+  svg.addEventListener("pointerdown", e => { if (!dial.mode) return; dial.drag = true; try { svg.setPointerCapture(e.pointerId); } catch (x) {} move(e); e.preventDefault(); });
+  svg.addEventListener("pointermove", e => { if (dial.drag) move(e); });
+  const stop = () => { dial.drag = false; };
+  svg.addEventListener("pointerup", stop); svg.addEventListener("pointercancel", stop);
+  svg.addEventListener("keydown", e => {
+    if (!dial.mode) return;
+    if (e.key === "ArrowRight" || e.key === "ArrowUp") { nudge(.5); e.preventDefault(); }
+    if (e.key === "ArrowLeft" || e.key === "ArrowDown") { nudge(-.5); e.preventDefault(); }
+  });
+})();
+function lockDial() { dial.mode = null; dial.onMove = null; drawDial(); }
+
+// ---------- the books ----------
+function drawBooks() {
+  if (bookMode === "market") return;
+  const b = books(dial.n, dial.d), q = k => mask.has(k) ? `<span class="q">?</span>` : null;
+  $("booksTitle").textContent = "The mill's books: one spinner, one day (hours of labour)";
+  $("books").innerHTML = `<table class="books">
+    <tr><td>Bought: cotton and spindle wear, <span class="k-c">c</span></td><td class="k-c">${fh(b.c)}</td></tr>
+    <tr><td>Bought: one day's labour power, <span class="k-v">v</span></td><td class="k-v">${fh(b.v)}</td></tr>
+    <tr class="tot"><td>Money advanced, M = c + v</td><td>${fh(b.M)}</td></tr>
+    <tr><td>New value added by ${fh(b.d)} hours of work</td><td>${q("created") || fh(b.created)}</td></tr>
+    <tr class="tot"><td>Yarn sold at its value, M′ = c + v + s</td><td class="k-price">${q("M2") || fh(b.M2)}</td></tr>
+    <tr><td><span class="k-s">Surplus value s</span> = M′ − M</td><td class="k-s">${q("s") || fh(b.s)}</td></tr>
+    <tr><td>Rate of surplus value s/v</td><td class="k-s">${q("e") || fe(b.e)}</td></tr></table>`;
+}
+let bookMode = "market";
+function drawMarket(p1, p2, traded) {
+  const m = traded ? market(p1, p2) : { A: 40, B: 60, C: 30, total: 130, dA: 0, dB: 0, dC: 0 };
+  const hold = traded ? { A: `cloth 30 + money ${p1 - p2}`, B: `wine 40 + money ${60 - p1}`, C: `money ${p2}` } : { A: "wine 40", B: "money 60", C: "cloth 30" };
+  const sg = x => x > 0 ? `<span style="color:var(--right)">+${x}</span>` : x < 0 ? `<span style="color:var(--wrong)">−${-x}</span>` : "0";
+  $("booksTitle").textContent = "The merchants' books (values in hours of labour)";
+  $("books").innerHTML = `<table class="books"><tr><th>Merchant</th><th>Holds</th><th>Value</th><th>Change</th></tr>
+    ${["A", "B", "C"].map(k => `<tr><td>${k}${k === "A" ? " (you)" : ""}</td><td>${hold[k]}</td><td>${m[k]}</td><td>${sg(m["d" + k])}</td></tr>`).join("")}
+    <tr class="tot"><td>All three</td><td></td><td>${m.total}</td><td>${sg(m.dA + m.dB + m.dC)}</td></tr></table>`;
+}
+
+// ---------- shared helpers ----------
+function chain(host, items, done) {
+  let k = 0;
+  const next = () => {
+    if (k >= items.length) return done();
+    const it = items[k++];
+    if (it.html) { const d = document.createElement("div"); d.className = "event reveal"; d.innerHTML = it.html; host.append(d); return next(); }
+    if (it.run) return it.run(next);
+    const el = document.createElement("div"); host.append(el);
+    const opts = Object.assign({ label: "Your answer first" }, it, { onSolve: first => {
+      count(first);
+      if (it.solved) it.solved();
+      if (it.after) { const d = document.createElement("div"); d.className = "event reveal"; d.innerHTML = it.after; el.after(d); }
+      next();
+    } });
+    it.kind === "num" ? Learn.num(el, opts) : Learn.mcq(el, opts);
+    if (k > 1) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "nearest" }), 80);
+  };
+  next();
+}
+function nextBtn(host, label, fn) {
+  const d = document.createElement("div");
+  d.innerHTML = `<button class="btn primary" style="margin-top:12px">${label}</button>`;
+  host.append(d); d.querySelector("button").onclick = () => { d.querySelector("button").disabled = true; fn(); };
+  setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "nearest" }), 80);
+}
+const VARS = [["created", "New value created by the day's labour"], ["v", "Value of labour power, v"], ["s", "Surplus value, s"], ["e", "Rate of surplus value, s/v"]];
+function predTable(host, label, onLock) {
+  const box = document.createElement("div"); host.append(box);
+  box.innerHTML = `<p style="margin:12px 0 0"><strong>${label}</strong></p><table class="pred">${VARS.map(([k, lab]) => `<tr data-k="${k}"><td>${lab}</td>
+    <td><div class="opts">${["↑", "=", "↓"].map(d => `<button type="button" data-d="${d}" aria-label="${lab}: ${d === "↑" ? "rises" : d === "↓" ? "falls" : "stays the same"}">${d}</button>`).join("")}</div></td>
+    <td class="mark"></td></tr><tr class="hidden" data-w="${k}"><td colspan="3" class="why"></td></tr>`).join("")}</table>
+    <button class="btn primary small" disabled>Lock in my forecast</button>`;
+  const choice = {}, lock = box.querySelector(".btn");
+  box.querySelectorAll("tr[data-k]").forEach(tr => tr.querySelectorAll("button").forEach(b => b.onclick = () => {
+    choice[tr.dataset.k] = b.dataset.d;
+    tr.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    lock.disabled = Object.keys(choice).length < VARS.length;
+  }));
+  lock.onclick = () => { lock.remove(); box.querySelectorAll(".opts button").forEach(x => x.disabled = true); onLock(choice, box); };
+  setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "nearest" }), 80);
+}
+function whyChange(a, b) {
+  const A = books(a.n, a.d), B = books(b.n, b.d);
+  return {
+    created: `New value = hours worked: ${fh(A.d)} → ${fh(B.d)}.`,
+    v: `v = n, the hours that produce the family's daily subsistence: ${fh(A.v)} → ${fh(B.v)}.${A.v === B.v ? " The day's length does not change what the worker's family consumes." : ""}`,
+    s: `s = d − n: ${fh(A.d)} − ${fh(A.n)} = ${fh(A.s)} → ${fh(B.d)} − ${fh(B.n)} = ${fh(B.s)}.`,
+    e: `s/v: ${fh(A.s)}/${fh(A.v)} → ${fh(B.s)}/${fh(B.v)}. (Compute it below.)`,
+  };
+}
+function markPred(box, choice, a, b) {
+  const truth = changes(a, b), why = whyChange(a, b);
+  let got = 0;
+  VARS.forEach(([k]) => {
+    const tr = box.querySelector(`tr[data-k="${k}"]`), ok = choice[k] === truth[k];
+    if (ok) got++;
+    tr.querySelector(".mark").innerHTML = ok ? `<span style="color:var(--right)">✓</span>` : `<span style="color:var(--wrong)">✗</span>`;
+    tr.querySelectorAll("button").forEach(x => { if (x.dataset.d === truth[k]) x.classList.add("correct"); });
+    const w = box.querySelector(`tr[data-w="${k}"]`); w.classList.remove("hidden");
+    w.querySelector("td").innerHTML = (ok ? "" : `<strong style="color:var(--wrong)">It ${truth[k] === "↑" ? "rose" : truth[k] === "↓" ? "fell" : "stayed the same"}.</strong> `) + why[k];
+  });
+  right += got; asked += VARS.length; tally();
+  return got;
+}
+// unlock the dial; resolve when it sits on the target (or, when graded, when the player presses Set)
+function setTask(host, mode, target, o) {
+  const box = document.createElement("div"); host.append(box);
+  box.innerHTML = `<p style="margin:12px 0 4px">${o.prompt}</p><button class="btn primary small" ${o.graded ? "" : "disabled"}>${o.button || "Run the day"}</button><div class="feedback"></div>`;
+  const btn = box.querySelector(".btn"), fb = box.querySelector(".feedback");
+  const now = () => mode === "n" ? dial.n : dial.d;
+  dial.mode = mode; dial.onMove = o.graded ? null : () => { btn.disabled = Math.abs(now() - target) > 1e-9; };
+  drawDial(); dial.onMove && dial.onMove();
+  let misses = 0;
+  btn.onclick = () => {
+    if (Math.abs(now() - target) > 1e-9) {
+      misses++; fb.className = "feedback show bad";
+      fb.innerHTML = `<strong>Not ${fh(now())} hours.</strong> ${o.miss ? o.miss(now()) : ""}${misses >= 3 && o.reveal ? `<br><em>Worked answer:</em> ${o.reveal}` : ""}`;
+      return;
+    }
+    btn.disabled = true; lockDial();
+    if (o.graded) { count(misses === 0); fb.className = "feedback show good"; fb.innerHTML = `<strong>${misses ? "Now you have it." : "Right."}</strong> ${o.right || ""}`; }
+    o.done();
+  };
+  setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "nearest" }), 80);
+}
+
+// ---------- Act I: buying in order to sell ----------
+const SORT = [
+  { t: "A handloom weaver sells a piece of cloth at market and spends the money on bread and candles.", k: "cmc", why: "Selling in order to buy. The cloth ends as bread and candles, things to use; once they are bought the circuit is over [p. 212]." },
+  { t: "A Liverpool merchant buys 100 bales of cotton and sells them on to a Manchester spinner.", k: "mcm", why: "Buying in order to sell. Money starts the circuit and money ends it. Hunt: the circuit M–C–M′ “is seen most clearly in . . . merchants' capital” [p. 214]." },
+  { t: "A mill owner buys cotton, spindles and a week of his hands' labour power, and sells the yarn they spin.", k: "mcm", why: "Money, then commodities, then production, then more commodities, then more money: Marx's M–C . . . P . . . C′–M′ [p. 215]." },
+  { t: "A cottager sells eggs and butter so that she can buy a pair of boots.", k: "cmc", why: "Selling in order to buy. The money is only a go-between; the boots are what she wanted." },
+  { t: "A dealer buys a painting at auction in order to sell it again next year.", k: "mcm", why: "M–C–M′. He wants no painting: he wants more money than he paid." },
+];
+function act1() {
+  bookMode = "market"; drawMarket(40, 30, false); dial.n = 4; dial.d = 8; lockDial(); drawDial();
+  $("dialnote").innerHTML = "The factory gate opens in Act II.";
+  $("act").textContent = "Act I · buying in order to sell";
+  $("stage").innerHTML = `<div class="event"><p>Marx starts where his opponents start: in the market, where everyone is a buyer or a seller. He sorts every purchase and sale into one of two circuits. In <strong>C–M–C</strong> a commodity (C) is sold for money (M), and the money buys another commodity. In <strong>M–C–M</strong> money buys a commodity, and the commodity is sold for money.</p>
+    <p>Sort these five into their circuits.</p></div><div id="sort"></div><div id="a1"></div>`;
+  let left = SORT.length;
+  Learn.shuffle(SORT).forEach(it => {
+    const el = document.createElement("div"); el.className = "sortcard";
+    el.innerHTML = `<div>${it.t}</div><div class="two"><button type="button" data-k="cmc">C–M–C: sell to buy</button><button type="button" data-k="mcm">M–C–M: buy to sell</button></div><div class="why hidden"></div>`;
+    $("sort").append(el);
+    el.querySelectorAll("button").forEach(b => b.onclick = () => {
+      const ok = b.dataset.k === it.k;
+      el.querySelectorAll("button").forEach(x => { x.disabled = true; if (x.dataset.k === it.k) x.classList.add("right"); });
+      if (!ok) b.classList.add("wrong");
+      el.classList.add(ok ? "ok" : "miss");
+      const w = el.querySelector(".why"); w.classList.remove("hidden"); w.innerHTML = (ok ? "" : `<strong style="color:var(--wrong)">Other circuit.</strong> `) + it.why;
+      count(ok);
+      if (--left === 0) act1b();
+    });
+  });
+}
+function act1b() {
+  chain($("a1"), [
+    { label: "Why go round at all?", q: "In C–M–C the two ends differ in kind: cloth at one end, bread at the other. In M–C–M both ends are money. What is the only point of going round that circuit?",
+      choices: [
+        { ok: true, t: "To come back with more money than you started with: M′ greater than M.", fb: "Marx: M–C–M “would be absurd and without meaning” if it exchanged equal sums. Its only possible aim is “buying in order to sell dearer” [p. 212]. Write it M–C–M′; the increase M′ − M Marx calls <strong>surplus value</strong> [p. 212]." },
+        { t: "To get goods that the buyer needs.", fb: "That is the aim of C–M–C. In M–C–M the goods are sold again; the buyer never uses them." },
+        { t: "To keep the money safe while it is not needed.", fb: "Marx: “The miser's plan would be far simpler and surer; he sticks to his (pounds) 100 instead of exposing it to the dangers of circulation” [p. 212]." },
+        { t: "To keep goods moving, which benefits everyone.", fb: "That may be a result, but it is not why a merchant risks his money. Ask what he wants at the end." } ] },
+    { label: "Marx's puzzle", q: "Now suppose every commodity sells at its value, so every exchange swaps equal values. Where can M′ − M come from?",
+      choices: [
+        { ok: true, t: "Not from the exchanges themselves. It must arise in something that happens to what was bought.", fb: "That is where Marx goes looking. But first test the answer everyone gives." },
+        { t: "From buying cheap and selling dear.", fb: "Then some exchanges are not at value. Test it now with three merchants: see what happens to the total." },
+        { t: "From the merchant's skill, which buyers pay for.", fb: "If every commodity sells at its value, no buyer pays extra for anything. Skill could explain why one merchant beats another, not where an increase in value comes from." },
+        { t: "From money itself, which grows when it is put to work.", fb: "Money in a chest stays the same: the miser's £100 is still £100 a year later. Something else must happen." } ] },
+  ], merchants);
+}
+function merchants() {
+  const box = document.createElement("div"); $("a1").append(box);
+  let p1 = 40, p2 = 30;
+  box.innerHTML = `<div class="event"><p><strong>Buy cheap, sell dear.</strong> You are merchant A and own wine worth 40 hours of labour. B holds 60 in money; C owns cloth worth 30. First you sell your wine to B. Then you buy C's cloth. Set both prices so that <em>your</em> books show a gain, and watch the merchants' books on the left.</p></div>
+    <p style="margin:10px 0 0"><strong>Price you get from B for the wine</strong> (value 40):</p>
+    <div class="caller" data-p="1"><button data-d="-5">−5</button><button data-d="-1">−1</button><span class="pnow">40</span><button data-d="1">+1</button><button data-d="5">+5</button></div>
+    <p style="margin:10px 0 0"><strong>Price you pay C for the cloth</strong> (value 30):</p>
+    <div class="caller" data-p="2"><button data-d="-5">−5</button><button data-d="-1">−1</button><span class="pnow">30</span><button data-d="1">+1</button><button data-d="5">+5</button></div>
+    <button class="btn primary small" id="strike" disabled>Strike both bargains</button><div id="mq"></div>`;
+  const show = () => {
+    box.querySelector('[data-p="1"] .pnow').textContent = p1; box.querySelector('[data-p="2"] .pnow').textContent = p2;
+    drawMarket(p1, p2, true); $("strike").disabled = market(p1, p2).dA <= 0;
+  };
+  box.querySelectorAll(".caller button").forEach(b => b.onclick = () => {
+    const k = b.closest(".caller").dataset.p, d = +b.dataset.d;
+    if (k === "1") p1 = Math.min(60, Math.max(30, p1 + d)); else p2 = Math.min(45, Math.max(10, p2 + d));
+    if (p2 > p1) p2 = p1;
+    show();
+  });
+  show();
+  setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "nearest" }), 80);
+  $("strike").onclick = () => {
+    box.querySelectorAll("button").forEach(x => x.disabled = true);
+    const m = market(p1, p2);
+    chain($("mq"), [
+      { kind: "num", label: "Your gain", q: `You sold wine worth 40 for ${p1} and bought cloth worth 30 for ${p2}. By how many hours of value are you richer?`, answer: m.dA, tol: 0,
+        misses: [ { when: v => v === p1 - 40, fb: "That is your gain on the wine alone. You also bought the cloth below its value." },
+                  { when: v => v === 30 - p2, fb: "That is your gain on the cloth alone. Add what you made on the wine." } ],
+        reveal: `(${p1} − 40) + (30 − ${p2}) = ${m.dA}.`, fbRight: `(${p1} − 40) on the wine plus (30 − ${p2}) on the cloth: <strong>${m.dA}</strong>.` },
+      { kind: "num", label: "The whole market", q: "Before the two bargains, the three merchants held 40 + 60 + 30 = 130 hours of value. How much do they hold between them now?", answer: 130, tol: 0,
+        misses: [ { when: v => v === 130 + m.dA, fb: `Your gain of ${m.dA} is real, but look at B's and C's change column on the left.` } ],
+        reveal: `A ${m.A} + B ${m.B} + C ${m.C} = 130.`, fbRight: `A ${m.A} + B ${m.B} + C ${m.C} = 130. Your gain of ${m.dA} is exactly B's loss of ${-m.dB} plus C's loss of ${-m.dC}.` },
+      { label: "Everyone does it", q: "Suppose instead every seller in the country marks every price up by one tenth above value. What does each merchant gain?",
+        choices: [
+          { ok: true, t: "Nothing: what each gains as a seller he loses as a buyer.", fb: "Each sells 10% dear and buys 10% dear. Only the money names of things change; no value is added anywhere." },
+          { t: "Everyone gains 10%.", fb: "Every seller is also a buyer. The 10% he adds to what he sells is added to everything he buys." },
+          { t: "Those who sell first gain; those who buy first lose.", fb: "Order does not matter once every price is marked up: each loses as buyer what he took as seller." },
+  ] },
+      { html: `<p>Hunt gives Marx's conclusion. At value, equivalents are exchanged. Above value, the seller gains what the buyer loses; below value, the buyer gains what the seller loses [p. 213]:</p>
+        <blockquote class="q">“Turn and twist then as we may, the fact remains unaltered. If equivalents are exchanged, no surplus-value results, and if non-equivalents are exchanged, still no surplus-value results. Circulation, or the exchange of commodities, begets no value.” <span class="cite">[p. 213]</span></blockquote>` },
+    ], () => nextBtn($("mq"), "Act II: labour and labour power", act2));
+  };
+}
+
+// ---------- Act II: labour and labour power ----------
+const ROUNDS = [
+  { a: { n: 4, d: 4 }, b: { n: 4, d: 10 }, mode: "d",
+    intro: `<p><strong>Round 1.</strong> The owner does not stop at 4 hours. The labour power he bought is his for the day, and he sets the day at <strong>10 hours</strong>, Hunt's example [p. 219].</p>`,
+    set: "Now drag the end of the day to <strong>10 hours</strong>.", hide: ["e", "M2"],
+    asks: [
+      { kind: "num", label: "Compute", q: "What is the rate of surplus value, s/v?", answer: 1.5, tol: 0.001,
+        misses: [ { when: v => Math.abs(v - 0.6) < 1e-9, fb: "6 ÷ 10 divides surplus labour by the whole day. Divide by necessary labour, v = 4." },
+                  { when: v => Math.abs(v - 2.5) < 1e-9, fb: "10 ÷ 4 divides the whole day by v. Surplus labour is only 10 − 4 = 6." },
+                  { when: v => v === 6, fb: "6 is s. Divide it by v." } ],
+        reveal: "s/v = (10 − 4) ÷ 4 = 1.5.", fbRight: "6 ÷ 4 = <strong>1.5</strong>. Hunt: the worker works “one and one-half hours producing profits for the capitalist for each hour that the laborer worked for him or herself” [p. 221]." },
+      { kind: "num", label: "Close the puzzle", q: "Moneybags advanced M = 20 + 4 = 24 hours' worth of money. He sells the yarn at its value, c + v + s. What is M′?", answer: 30, tol: 0, solved: () => { mask.delete("M2"); drawBooks(); },
+        misses: [ { when: v => v === 34, fb: "The cotton and spindles add only their own value, 20. The 10 hours of work add 10 in all, of which 4 replace v. So c + v + s = 20 + 4 + 6." },
+                  { when: v => v === 6, fb: "6 is s, the increase. M′ is the whole sum he gets back." } ],
+        reveal: "M′ = 20 + 4 + 6 = 30.", fbRight: "M′ = 20 + 4 + 6 = <strong>30</strong> > M = 24. Every exchange was at value: he paid full value for the cotton, the spindles and the labour power, and sold the yarn at its value. The extra 6 arose in production, from the difference between the value of labour power (4) and the labour it performs (10) [p. 219]." },
+    ] },
+  { a: { n: 4, d: 10 }, b: { n: 4, d: 12 }, mode: "d",
+    intro: `<p><strong>Round 2.</strong> Trade is brisk. The owner lengthens the day to <strong>12 hours</strong>. The worker's family eats what it ate before.</p>`,
+    set: "Drag the end of the day to <strong>12 hours</strong>.", hide: ["e"],
+    asks: [ { kind: "num", label: "Compute", q: "How many hours of surplus labour does the spinner now work for each hour of necessary labour (s/v)?", answer: 2, tol: 0.001,
+      misses: [ { when: v => v === 8, fb: "8 is s. Divide by necessary labour, 4." }, { when: v => v === 3, fb: "12 ÷ 4 counts the necessary hours as surplus too." } ],
+      reveal: "(12 − 4) ÷ 4 = 2.", fbRight: "8 ÷ 4 = <strong>2</strong>. Two more hours of work added nothing to v and everything to s." } ] },
+];
+function act2() {
+  bookMode = "mill"; mask = new Set(["s", "e", "created", "M2"]); dial.n = 4; dial.d = 8; drawDial(); drawBooks();
+  a2r = 0; a2n = 0;
+  $("act").textContent = "Act II · labour and labour power";
+  $("stage").innerHTML = `<div class="event"><p>Marx leaves the market, “where everything takes place on the surface and in view of all men,” for “the hidden abode of production” [p. 213]. The man with money is looking for something special:</p>
+    <blockquote class="q">“our friend, Moneybags [Marx's epithet for a capitalist], must be so lucky as to find, within the sphere of circulation, in the market, a commodity whose use-value possesses the peculiar property of being a source of value, whose actual consumption, therefore, is itself an embodiment of labour, and, consequently, a creation of value.” <span class="cite">[p. 215]</span></blockquote></div><div id="a2"></div>`;
+  chain($("a2"), [
+    { label: "What is for sale?", q: "Moneybags hires a spinner for a day. What exactly does the spinner sell him?",
+      choices: [
+        { ok: true, t: "Labour power: his capacity to work, for a definite period.", fb: "Labour power is “the aggregate of those mental and physical capabilities” a person exercises when he produces anything [p. 215]. He sells it for a day; sold “once and for all, he would be selling himself,” as a slave [p. 215]." },
+        { t: "His labour: the hours of work he will actually do.", fb: "The work done is the <em>use</em> of what was sold, as wearing a coat is the use of the coat. What changes hands is the capacity to work. Keeping the two apart is the whole of Marx's answer." },
+        { t: "Himself.", fb: "That would make him a slave, a commodity, not an owner of one [p. 215]. Capitalism needs the worker to be the free owner of his own person." },
+        { t: "The yarn he will spin.", fb: "The yarn belongs to Moneybags from the start: his cotton, his spindles. A worker who could sell yarn would need his own means of production." } ],
+      after: `<p>Why would anyone sell his capacity to work? Because he must meet the capitalist as a worker “free in the double sense”: free to sell his labour power, and with “no other commodity for sale” [p. 216]. Hunt: workers were “free” to starve or to sell their labour power [p. 216].</p>` },
+    { kind: "num", label: "The value of labour power", q: "Like any commodity, labour power is worth the labour needed to produce it: the worker's and his family's subsistence. Producing a spinner's family's food, clothing and lodging for a year takes <strong>1,460</strong> hours of labour. What is the value of one day's labour power, in hours?",
+      answer: 4, tol: 0.001, unit: "hours",
+      misses: [ { when: v => Math.abs(v - 1460 / 52) < 0.1, fb: "That is a week. Hunt divides the year by 365 [p. 217]." }, { when: v => v === 1460, fb: "That is the year's subsistence. You want one day's." } ],
+      reveal: "1,460 ÷ 365 = 4 hours.", fbRight: "1,460 ÷ 365 = <strong>4 hours</strong>, Hunt's figure [p. 217]. This is not a biological minimum: it is a “product of historical development” [p. 217]." },
+    { run: next => {
+      setTask($("a2"), "d", 4, { prompt: "Hunt starts with a day just long enough to replace the value of labour power. Drag the end of the working day to <strong>4 hours</strong>.", done: () => { mask = new Set(["s", "e", "M2"]); drawBooks(); next(); } });
+    } },
+    { label: "A four-hour day", q: "With a 4-hour day, how much surplus value does Moneybags get?",
+      choices: [
+        { ok: true, t: "None. The worker creates exactly the 4 hours of value he was paid, so M′ = M.", fb: "Marx: if the value paid for labour power “is replaced by an exact equivalent, it is simply a process of producing value” [p. 218]. Hunt: at 4 hours “there would be no surplus” [p. 217].", },
+        { t: "4 hours, the value the worker creates.", fb: "Those 4 hours only replace the 4 he was paid. Look at M and M′ on the left." },
+        { t: "8 hours: the cotton's value plus the worker's.", fb: "The cotton passes on its own value and no more [pp. 218–19]. Nothing is left over." } ],
+      solved: () => { mask = new Set(); drawBooks(); } },
+    { html: `<p>So where does the extra come from? From the fact that <strong>labour power and labour are different quantities</strong>. The capitalist pays the value of the capacity to work, 4 hours; he then uses that capacity for as long as the day lasts. “The working day is thus not a constant,” Marx wrote, “but a variable quantity” [p. 218].</p>
+      <p>Now two rounds. Before each, forecast what happens; then move the clock and run the day.</p>` },
+  ], () => round(0));
+}
+function round(i) {
+  const R = ROUNDS[i];
+  $("act").textContent = `Act II · round ${i + 1} of ${ROUNDS.length}`;
+  const host = document.createElement("div"); $("a2").append(host);
+  host.innerHTML = `<div class="event">${R.intro}</div>`;
+  predTable(host, `Forecast, compared with the ${fh(R.a.d)}-hour day${R.mode === "n" ? " before the change" : ""}:`, (choice, box) => {
+    mask = new Set(R.hide);
+    setTask(host, R.mode, R.mode === "n" ? R.b.n : R.b.d, { prompt: R.set, done: () => {
+      const got = markPred(box, choice, R.a, R.b); a2r += got; a2n += VARS.length;
+      drawBooks();
+      const q = document.createElement("div"); host.append(q);
+      chain(q, R.asks, () => { mask = new Set(); drawBooks(); i + 1 < ROUNDS.length ? nextBtn(q, "Next round", () => round(i + 1)) : endAct2(q); });
+    } });
+  });
+}
+function endAct2(host) {
+  const need = Math.ceil(a2n * 2 / 3), pass = a2r >= need;
+  const d = document.createElement("div"); host.append(d);
+  d.innerHTML = `<div class="event reveal"><p>Marx's name for the ratio you have been computing: the rate of surplus value is “an exact expression for the degree of exploitation of labour-power by capital, or of the laborer by the capitalist” [p. 220]. Means of production (<span class="k-c">c</span>, constant capital) pass on their value unchanged; only the capital spent on labour power (<span class="k-v">v</span>, variable capital) yields more than it costs [p. 220].</p></div>
+    <p style="margin-top:12px">Your forecasts in the two rounds: <strong>${a2r} of ${a2n}</strong> right.${pass ? "" : ` Act III needs ${need}. Remember: the day's length changes the new value, s and s/v, but never v.`}</p>
+    ${pass ? `<button class="btn primary" id="go3">Act III: the struggle over the day</button>` : `<button class="btn primary" id="again2">Play Act II again</button>`}`;
+  if (pass) $("go3").onclick = act3; else $("again2").onclick = act2;
+  setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "nearest" }), 80);
+}
+
+// ---------- Act III: the struggle over the day ----------
+const TURNS = [
+  { year: "Early 1830s", d: 14, who: "the owner",
+    html: `<p><strong>Early 1830s.</strong> No law limits the hours of our spinners, who are 16 years old. Orders are pouring in, and the owner lengthens the day from 12 to <strong>14 hours</strong>. Hunt: capitalists “would struggle to extend the length of the working day to the limit of human endurance” [p. 221].</p>`,
+    pre: { kind: "num", label: "Forecast first", q: "With subsistence at 4 hours, what will s/v be on a 14-hour day?", answer: 2.5, tol: 0.001,
+      misses: [ { when: v => v === 10, fb: "10 is s. Divide by v = 4." }, { when: v => Math.abs(v - 3.5) < 1e-9, fb: "14 ÷ 4 counts necessary labour as surplus. s = 14 − 4." } ],
+      reveal: "(14 − 4) ÷ 4 = 2.5.", fbRight: "(14 − 4) ÷ 4 = <strong>2.5</strong>, up from 2 on the 12-hour day." },
+    set: { prompt: "Set the clock to the owner's <strong>14-hour</strong> day." } },
+  { year: "1833", d: 12, who: "Parliament",
+    html: `<p><strong>1833: the Factory Act.</strong> Children under 9 may not work in textile mills. Children from 9 to 13 may work at most 9 hours a day. Young persons from 13 to 18 may work at most <strong>12 hours</strong> a day. Paid factory inspectors are appointed to enforce it.</p>`,
+    set: { graded: true, button: "Set the day", prompt: "Your spinners are 16. Set the clock to the longest day the Act allows them, then press Set.",
+      miss: h => h === 9 ? "9 hours is the limit for children of 9 to 13. Your spinners are 16." : "Read the Act again: what is the limit for young persons of 13 to 18?", reveal: "Young persons, 13 to 18: 12 hours.", right: "12 hours. The law has taken back the 2 hours the owner added." },
+    post: { kind: "num", label: "Compute", q: "By what percentage did the Act cut the surplus value the owner gets from each spinner a day?", answer: 20, tol: 0.05, unit: "%",
+      misses: [ { when: v => v === 2, fb: "2 hours is the cut. Express it as a percentage of the old surplus value, 14 − 4 = 10." },
+                { when: v => Math.abs(v - 200 / 14) < 0.1 || Math.abs(v - 200 / 12) < 0.1, fb: "That divides by the length of the day. Divide the cut by the old surplus value, 10." } ],
+      reveal: "s: 10 → 8, a cut of 2 ÷ 10 = 20%.", fbRight: "s fell from 10 to 8: <strong>20%</strong>, while the day fell by only 2 ÷ 14, about 14%. Every hour cut comes wholly out of surplus labour." } },
+  { year: "1847", d: 10, who: "Parliament",
+    html: `<p><strong>1844 and 1847.</strong> The Act of 1844 puts adult women under the same 12-hour limit as young persons. Then, after years of agitation by the factory workers' short-time committees, Parliament passes the <strong>Ten Hours Act</strong> of 1847: women and young persons in textile mills may work at most <strong>10 hours</strong> a day, in full force from 1848.</p>`,
+    pre: { kind: "num", label: "Forecast first", q: "How many hours of surplus value per spinner per day does the Ten Hours Act take from the owner?", answer: 2, tol: 0,
+      misses: [ { when: v => v === 6, fb: "6 is what he keeps, 10 − 4. What does he lose compared with the 12-hour day?" }, { when: v => Math.abs(v - 0.5) < 1e-9, fb: "That is the change in s/v. The question asks for hours of surplus value." } ],
+      reveal: "(12 − 4) − (10 − 4) = 2.", fbRight: "8 → 6: <strong>2 hours</strong>, a quarter of his surplus value, for a day one sixth shorter." },
+    set: { prompt: "Set the clock to the <strong>10-hour</strong> day." } },
+  { year: "1848–50", d: 11, who: "the owner",
+    html: `<p><strong>1848–50: the relay system.</strong> Many owners keep their mills running far longer than ten hours by working women and young persons in shifting relays, so that no inspector can tell who has worked how long. In our mill (our numbers) the relays stretch a spinner's day back to <strong>11 hours</strong>.</p>`,
+    pre: { label: "Forecast first", q: "Why will an owner risk the law for one extra hour?",
+      choices: [
+        { ok: true, t: "Because the extra hour is all surplus labour: s rises from 6 to 7, a sixth more, while v does not change.", fb: "Necessary labour is done in the first 4 hours whatever the day's length. Each further hour is pure surplus value." },
+        { t: "Because he must pay the spinner more for it, and the higher wage attracts better workers.", fb: "The value of labour power depends on the family's subsistence, 4 hours, not on the length of the day. He pays the same v." },
+        { t: "Because yarn sells for more when it is spun late in the day.", fb: "Yarn sells at its value, whatever the hour. What changes is how much labour the owner gets for the same v." },
+] },
+    set: { prompt: "Set the clock to the <strong>11-hour</strong> relay day." },
+    quote: `<p>Marx's verdict on capital's conduct in this struggle:</p><blockquote class="q">“In its blind unrestrainable passion, its were-wolf hunger for surplus-labour, capital oversteps not only the moral, but even the merely physical maximum bounds of the working-day. It usurps the time for growth, development, and healthy maintenance of the body. It steals the time required for the consumption of fresh air and sunlight. It haggles over a meal-time, incorporating it where possible with the process of production itself, so that food is given to the labourer as to a mere means of production, as coal is supplied to the boiler, grease and oil to the machinery.” <span class="cite">[p. 221]</span></blockquote><p style="margin-top:12px">On the clock, that is the grey part of the 24 hours: the time left for meals, air, sleep.</p>` },
+  { year: "1850", d: 10.5, who: "Parliament",
+    html: `<p><strong>1850: the Factory Act.</strong> To end the relays, women and young persons may work only <strong>between 6 a.m. and 6 p.m.</strong>, and <strong>1½ hours</strong> of that must be given to meals.</p>`,
+    set: { graded: true, button: "Set the day", prompt: "Work out the longest working day this allows. Set the clock to it, then press Set.",
+      miss: h => h === 12 ? "6 a.m. to 6 p.m. is 12 hours, but 1½ of them are meal times, not work." : h === 10 ? "That was the 1847 limit. Compute 12 hours less 1½ hours of meals." : "From 6 a.m. to 6 p.m. is 12 hours. Take away the meals.",
+      reveal: "12 − 1½ = 10½ hours.", right: "12 − 1½ = <strong>10½ hours</strong> of work. Fixing the hours in which work may be done let inspectors see who was breaking the law." },
+    post: { kind: "num", label: "Compute", q: "What is s/v on the 10½-hour day?", answer: 1.625, tol: 0.002,
+      misses: [ { when: v => v === 6.5, fb: "6.5 is s. Divide by v = 4." }, { when: v => Math.abs(v - 1.5) < 1e-9, fb: "That is the 10-hour day. The new day is half an hour longer." } ],
+      reveal: "(10.5 − 4) ÷ 4 = 1.625.", fbRight: "6.5 ÷ 4 = <strong>1.625</strong>." } },
+];
+function histTable() {
+  return `<div class="table-scroll"><table class="books" style="margin:10px 0"><tr><th>When</th><th>Who moved it</th><th>Day</th><th>s</th><th>s/v</th></tr>${hist.map(h => `<tr><td>${h.year}</td><td>${h.who}</td><td>${fh(h.d)} h</td><td>${fh(h.d - 4)}</td><td>${fe(sv(4, h.d))}</td></tr>`).join("")}</table></div>`;
+}
+function act3() {
+  dial.n = 4; dial.d = 12; mask = new Set(); hist = [{ year: "Start", who: "", d: 12 }]; lockDial(); drawBooks();
+  $("act").textContent = "Act III · the struggle over the day";
+  $("stage").innerHTML = `<div class="event"><p>If the value of labour power is fixed, everything turns on the length of the day. Marx gave seventy-two pages of <em>Capital</em> to the history of the fight over it [p. 221]. Here is a short version, set in a cotton mill. Subsistence stays at <strong>4 hours</strong> throughout; the clock starts at 12.</p></div><div id="hist">${histTable()}</div><div id="a3"></div>`;
+  turn(0);
+}
+function turn(i) {
+  const T = TURNS[i];
+  $("act").textContent = `Act III · ${T.year}`;
+  const host = document.createElement("div"); $("a3").append(host);
+  const items = [{ html: T.html }];
+  if (T.pre) items.push(T.pre);
+  const log = () => { hist.push({ year: T.year, who: T.who, d: T.d }); $("hist").innerHTML = histTable(); };
+  items.push({ run: next => {
+    if (T.post) { mask = new Set(["s", "e", "M2"]); drawBooks(); }
+    setTask(host, "d", T.d, Object.assign({}, T.set, { done: () => { if (!T.post) log(); next(); } }));
+  } });
+  if (T.post) items.push(Object.assign({}, T.post, { solved: () => { mask = new Set(); drawBooks(); log(); } }));
+  if (T.quote) items.push({ html: T.quote });
+  chain(host, items, () => i + 1 < TURNS.length ? nextBtn(host, "Next", () => turn(i + 1)) : endCampaign(host));
+}
+function endCampaign(host) {
+  const q = document.createElement("div"); host.append(q);
+  chain(q, [
+    { label: "What fixed the day?", q: "Look at the table. The value of labour power never moved from 4 hours. What decided how long the day was, and so how large s/v was?",
+      choices: [
+        { ok: true, t: "Struggle: owners pushing the day out, workers and Parliament pushing it back.", fb: "Marx: “The establishment of a normal working day” was “the result of centuries of struggle between capitalist and labourer.” Capital was “reckless of the health or length of life of the labourer, unless under compulsion from society” [p. 222]." },
+        { t: "Supply and demand for labour power, which set its price.", fb: "The price of labour power stayed at its value, 4 hours, all along. The length of the day was settled separately, by force on each side." },
+        { t: "The owners' own judgement of what was best for their workers' health.", fb: "In our table the owner lengthened the day twice and Parliament shortened it twice. Marx: capital “cares nothing for the length of life of labour-power” [p. 222]." },
+] },
+  ], () => nextBtn(q, "The other route", other));
+}
+
+// ---------- Act III: the other route ----------
+function other() {
+  $("act").textContent = "Act III · the other route";
+  dial.n = 4; dial.d = 10.5; mask = new Set(["e"]); lockDial(); drawBooks();
+  const host = document.createElement("div"); $("a3").append(host);
+  host.innerHTML = `<div class="event law"><p>The law now holds the day at 10½ hours. Is the owner stuck at s/v = 1.625? There is another way to raise it, which does not touch the length of the day at all.</p>
+    <p>Cheaper grain from abroad and cheaper machine-made cloth cut the labour needed to produce what a spinner's family consumes in a year from 1,460 hours to <strong>1,095 hours</strong> (our numbers). The family eats and wears exactly what it did before.</p></div>`;
+  const a = { n: 4, d: 10.5 }, b = { n: 3, d: 10.5 };
+  predTable(host, "Forecast, compared with the 1850 day:", (choice, box) => {
+    setTask(host, "n", 3, { graded: true, button: "Set necessary labour", prompt: "Compute the new value of a day's labour power and drag the gold marker to it, then press Set.",
+      miss: h => h === 4 ? "That is the old value. The year's basket now takes 1,095 hours." : "Divide the year's 1,095 hours by 365 days.", reveal: "1,095 ÷ 365 = 3 hours.", right: "1,095 ÷ 365 = <strong>3 hours</strong>.",
+      done: () => {
+        markPred(box, choice, a, b); drawBooks();
+        const q = document.createElement("div"); host.append(q);
+        chain(q, [
+          { kind: "num", label: "Compute", q: "What is s/v now?", answer: 2.5, tol: 0.001, solved: () => { mask = new Set(); drawBooks(); },
+            misses: [ { when: v => v === 7.5, fb: "7.5 is s. Divide by v = 3." }, { when: v => Math.abs(v - 1.875) < 1e-9, fb: "7.5 ÷ 4 keeps the old v. Labour power is now worth 3 hours." } ],
+            reveal: "(10.5 − 3) ÷ 3 = 2.5.", fbRight: "7.5 ÷ 3 = <strong>2.5</strong>: as high as the 14-hour day of the early 1830s, on a 10½-hour day." },
+          { label: "What happened?", q: "The spinners consume exactly what they did, work a legal day, and the rate of surplus value has risen from 1.625 to 2.5. How?",
+            choices: [
+              { ok: true, t: "Their subsistence takes less labour to produce, so less of the day replaces the value of labour power and more of it is surplus labour.", fb: "Marx lists this among the forces that counteract the falling rate of profit: foreign trade cheapens “the necessities of life for which variable capital . . . [was] exchanged” and so causes “the variable capital to shrink in relation to the constant capital” [p. 237]." },
+              { t: "The owner cut their wages below the value of labour power.", fb: "No: he pays the full value of labour power, which is now 3 hours. That is a different counteracting influence (wages below value, p. 237), and it is not what happened here." },
+              { t: "They work harder in each hour.", fb: "Intensifying labour is another route [p. 237]. Here nothing about the hour changed; only the labour needed to feed and clothe the family did." },
+] },
+          { html: `<p>Marx called surplus value gained by lengthening the day <em>absolute</em> surplus value, and surplus value gained by cutting necessary labour <em>relative</em> surplus value (<em>Capital</em>, vol. I, parts III and IV; the terms are Marx's and are not used in Hunt's chapter). Hunt adds a point against Marx: with technical change, “increased efficiency in the production of the commodities consumed by workers could permit a simultaneous increase in the real wages of workers and an increase in the rate of surplus value” [p. 238]. The next games come back to that.</p>` },
+        ], () => nextBtn(q, "Back to the first question", closing));
+      } });
+  });
+}
+
+// ---------- the close ----------
+function closing() {
+  $("act").textContent = "What Marx showed";
+  dial.n = 4; dial.d = 10; mask = new Set(); lockDial(); drawBooks();
+  $("stage").innerHTML = `<div id="c1"></div><div id="debrief"></div>`;
+  Learn.mcq($("c1"), { label: "The question from the front page", q: "A worker is paid the full value of what he sells. Can the capitalist still make a profit from him?",
+    choices: [
+      { ok: true, t: "Yes. The worker sells labour power at its value, 4 hours; the capitalist uses it for 10. The 6 hours of difference are surplus value.", fb: "Every exchange is fair by the rules of the market, and still M′ > M. Hunt: “the difference between labor and labor power was clearly the source of surplus value” [p. 221]." },
+      { t: "No. If every exchange is at value, nobody can end up with more than he started with.", fb: "True of the market alone: circulation “begets no value” [p. 213]. But the capitalist does not only exchange. He consumes the labour power he bought, and its use creates more value than it cost." },
+      { t: "Only if he cheats the worker, paying less than the value of labour power.", fb: "Marx's point is that no cheating is needed. In Act II the spinner was paid the full 4 hours every time." },
+      { t: "Only by selling the product above its value.", fb: "In Act II the yarn sold at its value, 30, and M′ − M was still 6." } ],
+    onSolve: first => { count(first); debrief(); } });
+}
+function debrief() {
+  $("debrief").innerHTML = `<h2 style="font-size:1.6rem;margin-top:22px">What you should be able to say</h2>
+    <ol><li><strong>Two circuits.</strong> C–M–C is selling in order to buy; M–C–M′ is buying in order to sell dearer, and only makes sense if M′ > M [p. 212].</li>
+      <li><strong>Not from exchange.</strong> Buying cheap and selling dear moves value from one person to another; the total is unchanged. “Circulation, or the exchange of commodities, begets no value” [p. 213].</li>
+      <li><strong>Labour power.</strong> The worker sells his capacity to work, at its value: the labour needed to produce his family's subsistence, n. Its use, d hours of labour, creates more value than that. Surplus value s = d − n; the rate of surplus value is s/v [pp. 216–221].</li>
+      <li><strong>Two ways to raise s/v.</strong> Lengthen the day (fought over from the 1830s to 1850 and decided by struggle and law, not by the market), or cheapen the workers' necessities so that n falls [pp. 221–222, 237].</li></ol>
+    <p><strong>For the course question.</strong> Bastiat and Senior saw only exchange, and in exchange everyone is free and equal: Marx called the market “a very Eden of the innate rights of man. There alone rule Freedom, Equality, Property and Bentham” [p. 213]. Behind the exchange is a conflict over every hour of the day. The next game asks what happens to all this surplus value when capitalists compete for it.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn primary" href="price.html">Next: The Price of Production →</a><button class="btn" id="replayAll">Play again from Act I</button></div>`;
+  Ledger.complete("g-day", { right, asked });
+  $("replayAll").onclick = () => { right = 0; asked = 0; tally(); act1(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  Learn.open($("debrief"), true);
+}
+
+tally();
+act1();
+})();
+</script>
+</body>
+</html>

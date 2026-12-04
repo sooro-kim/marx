@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two Departments</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Pinyon+Script&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .game { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+    @media (max-width: 960px) { .game { grid-template-columns: minmax(0, 1fr); } }
+    .act { font: 400 2.6rem/1 var(--f-script); color: var(--accent); }
+    .tally { font: 700 1rem var(--f-display); color: var(--ink-soft); text-align: right; }
+    .tally b { color: var(--accent); font-size: 1.3rem; }
+    .chart-title { font: 700 .78rem var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); margin: 4px 0 0; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .85rem; color: var(--ink-soft); margin: 6px 0; }
+    .legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 5px; }
+    .board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1fr); gap: 10px; align-items: stretch; margin-top: 10px; }
+    @media (max-width: 600px) { .board { grid-template-columns: minmax(0, 1fr); } }
+    .dept { background: var(--paper-2); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; font-size: .86rem; }
+    .dept h4 { font: 700 1.05rem var(--f-display); margin: 0 0 2px; }
+    .dept .sub { color: var(--ink-soft); font-size: .8rem; margin: 0 0 6px; }
+    .dept .row { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; border-top: 1px solid var(--rule); padding: 3px 0; }
+    .dept .row b { font-weight: 700; }
+    .dept .row .bad { color: var(--wrong); }
+    .stack { display: flex; height: 26px; border-radius: 4px; overflow: hidden; margin: 6px 0; border: 1px solid var(--rule); }
+    .stack i { display: flex; align-items: center; justify-content: center; font: 700 .72rem var(--f-body); font-style: normal; color: #141416; white-space: nowrap; overflow: hidden; }
+    .flows { display: flex; flex-direction: column; justify-content: center; gap: 12px; font-size: .82rem; text-align: center; }
+    .flow { border: 1.5px dashed var(--rule); border-radius: 8px; padding: 6px 8px; }
+    .flow .arr { font: 700 1.3rem/1 var(--f-body); }
+    .flow b { display: block; font: 700 1.15rem var(--f-display); font-variant-numeric: tabular-nums; }
+    @media (max-width: 600px) { .flow .arr { display: inline-block; transform: rotate(90deg); } }
+    .purses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+    @media (max-width: 560px) { .purses { grid-template-columns: 1fr 1fr; } }
+    .purses div { background: var(--paper-2); border: 1px solid var(--rule); border-radius: 6px; padding: 8px 12px; font-size: .82rem; color: var(--ink-soft); }
+    .purses b { display: block; font: 700 1.3rem var(--f-display); font-variant-numeric: tabular-nums; color: var(--ink); }
+    .pred { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    .pred td { padding: 7px 4px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+    .pred .opts { display: flex; gap: 6px; justify-content: flex-end; }
+    .pred .opts button { min-width: 44px; height: 38px; padding: 0 8px; border-radius: 8px; border: 1.5px solid var(--rule); background: var(--paper-2); color: var(--ink); font: 700 1.05rem var(--f-body); cursor: pointer; }
+    .pred .opts button:hover:not(:disabled) { border-color: var(--accent); }
+    .pred .opts button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .pred .opts button.correct { outline: 2px solid var(--right); outline-offset: 1px; }
+    .pred .opts button:disabled { cursor: default; }
+    .pred .mark { width: 26px; text-align: center; font-weight: 700; }
+    .pred .why { font-size: .9rem; color: var(--ink-soft); padding-top: 0; }
+    .event { padding: 12px 16px; background: var(--paper-2); border-left: 3px solid var(--accent); border-radius: 6px; margin: 10px 0; }
+    .event.bad { border-left-color: var(--wrong); }
+    .event p:last-child { margin-bottom: 0; }
+    .rules { font-size: .93rem; }
+    .rules p:last-child { margin-bottom: 0; }
+  </style>
+</head>
+<body data-root="../" data-step="g-schemes">
+<main class="wrap">
+  <header class="page-head" style="padding-bottom:16px">
+    <p class="eyebrow"><a href="../play.html" style="text-decoration:none">Play and Learn</a> · Game 4</p>
+    <h1>Two Departments</h1>
+    <p class="lede">One department makes machines and materials; the other makes what people eat and wear. Each needs the other's goods. Find the condition under which they can trade without anything left over, then watch labour-saving machinery break it, round by round, into a general glut.</p>
+  </header>
+
+  <div class="game">
+    <div>
+      <div class="card">
+        <p class="chart-title">The exchange board</p>
+        <div class="board">
+          <div class="dept" id="dI"></div>
+          <div class="flows" id="flows"></div>
+          <div class="dept" id="dII"></div>
+        </div>
+        <div id="chartbox"></div>
+        <div class="purses">
+          <div>Reserve army<b id="pRes">100</b>workers without work</div>
+          <div><span class="k-v">Workers' spending</span><b id="pW">1,500</b>on consumer goods</div>
+          <div>Capitalists' spending<b id="pC">1,500</b>on consumer goods</div>
+          <div>Unsold stock<b id="pU">0</b>both departments</div>
+        </div>
+      </div>
+      <div class="card rules" style="margin-top:18px" id="rules"></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+        <div class="act" id="act">Act I</div>
+        <div class="tally">Right first time <b id="tally">0</b>/<span id="of">0</span></div>
+      </div>
+      <div id="stage"></div>
+    </div>
+  </div>
+</main>
+<script src="../js/site.js"></script>
+<script src="../js/learn.js"></script>
+<script src="../js/econ.js"></script>
+<script>
+(function () {
+if (document.body.dataset.locked) return;
+const $ = id => document.getElementById(id);
+const fm = Econ.fmt;
+
+// ---- pure (tested in node) ----
+// Act I: Marx's simple-reproduction schema (Capital, vol. II, ch. 20). All surplus value is consumed.
+const SCH = Econ.SCHEMA;                     // I: 4000c + 1000v + 1000s;  II: 2000c + 500v + 500s
+const BLOCKS = [
+  { k: "cI", d: "I", part: "c", buys: "I" }, { k: "vI", d: "I", part: "v", buys: "II" }, { k: "sI", d: "I", part: "s", buys: "II" },
+  { k: "cII", d: "II", part: "c", buys: "I" }, { k: "vII", d: "II", part: "v", buys: "II" }, { k: "sII", d: "II", part: "s", buys: "II" },
+];
+const valOf = (b, I = SCH.I, II = SCH.II) => (b.d === "I" ? I : II)[b.part];
+function market(I, II) {
+  const m = Econ.departments(I, II, 0);
+  return Object.assign(m, { toII: II.c, toI: I.v + I.s, balanced: Math.abs(I.v + I.s - II.c) < 1e-9 });
+}
+const PUZ = { I: { c: 5000, v: 1500, s: 1500 }, II: { v: 1000, s: 1000 } };
+const puzzleC = () => PUZ.I.v + PUZ.I.s;                 // 3,000
+const BREAK = { c: 2500, v: 500, s: 500 };              // Dept II with more constant capital than vI + sI
+
+// Act II: our stated crisis model, starting from Marx's schema.
+// Labour-saving machinery: same output, a fifth fewer workers (wage 1 a worker), wages 1,500 → 1,200.
+// Capitalists keep consuming what they did (1,500). From round 2, a department left with unsold stock
+// cuts production, workers, purchases of means of production and its capitalists' consumption by a tenth.
+const CR = { cI: 4000, cII: 2000, outI: 6000, outII: 3000, wI: 800, wII: 400, consI: 1000, consII: 500, res0: 100, shed: 300, step: 0.9, rounds: 5 };
+function roundState(xI, xII) {
+  const outI = CR.outI * xI, outII = CR.outII * xII;
+  const workI = CR.wI * xI, workII = CR.wII * xII, wages = workI + workII;
+  const consI = CR.consI * xI, consII = CR.consII * xII, cons = consI + consII;
+  const ordersII = CR.cII * xII, demI = CR.cI * xI + ordersII, demII = wages + cons;
+  const salesI = Math.min(outI, demI), salesII = Math.min(outII, demII);
+  return { xI, xII, outI, outII, workI, workII, wages, cons, ordersII, toI: workI + consI, demI, demII, salesI, salesII,
+           unsoldI: outI - salesI, unsoldII: outII - salesII, unsold: outI - salesI + outII - salesII, total: outI + outII,
+           reserve: CR.res0 + CR.shed + (CR.wI - workI) + (CR.wII - workII) };
+}
+const BEFORE = { xI: 1, xII: 1, outI: 6000, outII: 3000, workI: 1000, workII: 500, wages: 1500, cons: 1500, ordersII: 2000, toI: 2000,
+                 demI: 6000, demII: 3000, salesI: 6000, salesII: 3000, unsoldI: 0, unsoldII: 0, unsold: 0, total: 9000, reserve: 100 };
+function crisisPath() {
+  const out = [BEFORE];
+  let s = roundState(1, 1); out.push(s);
+  for (let t = 2; t <= CR.rounds; t++) {
+    s = roundState(s.unsoldI > 1e-9 ? s.xI * CR.step : s.xI, s.unsoldII > 1e-9 ? s.xII * CR.step : s.xII);
+    out.push(s);
+  }
+  return out;
+}
+const FORE = [null,
+  ["unsoldII", "salesI", "reserve"],
+  ["ordersII", "salesI", "workI"],
+  ["workI", "wages", "unsoldII"],
+  ["salesII", "ordersII", "reserve"],
+  ["total", "cons", "unsoldI"]];
+const dir = (a, b) => Math.abs(a - b) < 1e-9 ? "=" : b > a ? "↑" : "↓";
+// ---- end pure ----
+
+const PATH = crisisPath();
+const NAME = { unsoldII: "Dept II unsold stock", salesI: "Dept I sales", reserve: "Reserve army", ordersII: "Dept II's orders for means of production",
+  workI: "Dept I workers employed", wages: "Workers' spending on consumer goods", salesII: "Dept II sales", total: "Total output of both departments",
+  cons: "Capitalists' spending on consumer goods", unsoldI: "Dept I unsold stock" };
+const BL = { cI: "Dept I constant capital, cI", vI: "Dept I wages, vI", sI: "Dept I surplus value, sI", cII: "Dept II constant capital, cII", vII: "Dept II wages, vII", sII: "Dept II surplus value, sII" };
+let right, asked, fr, fa, saved, round, shown;
+
+function tally() { $("tally").textContent = right; $("of").textContent = asked; }
+function score(ok) { asked++; if (ok) right++; tally(); }
+
+// ---------- the board ----------
+function stack(D) {
+  const t = D.c + D.v + D.s, seg = (v, col, l) => `<i style="width:${v / t * 100}%;background:${col}">${v / t > .14 ? l + " " + fm(v) : ""}</i>`;
+  return `<div class="stack">${seg(D.c, "var(--c)", "c")}${seg(D.v, "var(--v)", "v")}${seg(D.s, "var(--s)", "s")}</div>`;
+}
+const row = (l, v, bad) => `<div class="row"><span>${l}</span><b class="${bad ? "bad" : ""}">${v}</b></div>`;
+function drawSchema(I, II, reveal) {
+  const unknown = II.c == null;
+  if (unknown) II = Object.assign({}, II, { c: 0 });
+  const m = market(I, II), q = v => unknown ? "?" : fm(v);
+  $("dI").innerHTML = `<h4>Department I</h4><p class="sub">means of production: machines, materials</p>${stack(I)}
+    ${row("c + v + s", `${fm(I.c)} + ${fm(I.v)} + ${fm(I.s)}`)}${row("Output", fm(m.outI))}${reveal ? row("Demand for it", fm(m.demandI), Math.abs(m.gapI) > 1e-9) : ""}`;
+  $("dII").innerHTML = `<h4>Department II</h4><p class="sub">consumer goods: food, clothing, housing</p>${stack(II)}
+    ${row("c + v + s", `${q(II.c)} + ${fm(II.v)} + ${fm(II.s)}`)}${row("Output", q(m.outII))}${reveal ? row("Demand for it", fm(m.demandII), Math.abs(m.gapII) > 1e-9) : ""}`;
+  $("flows").innerHTML = `<div class="flow"><span class="arr">→</span><span>I sells means of production to II</span><b class="k-c">${reveal ? fm(m.toII) : "?"}</b>${reveal ? "= cII" : ""}</div>
+    <div class="flow"><span class="arr">←</span><span>II sells consumer goods to I</span><b class="k-v">${reveal ? fm(m.toI) : "?"}</b>${reveal ? "= vI + sI" : ""}</div>`;
+  $("pRes").textContent = "100"; $("pW").textContent = fm(I.v + II.v); $("pC").textContent = fm(I.s + II.s);
+  $("pU").textContent = reveal ? fm(Math.max(0, -m.gapI) + Math.max(0, -m.gapII)) : "?";
+  $("chartbox").innerHTML = "";
+}
+function drawCrisis(t) {
+  const s = PATH[t];
+  $("dI").innerHTML = `<h4>Department I</h4><p class="sub">means of production</p>
+    ${row("Production", fm(s.outI))}${row("Sold", fm(s.salesI))}${row("Unsold stock", fm(s.unsoldI), s.unsoldI > 1e-9)}${row("Workers", fm(s.workI))}`;
+  $("dII").innerHTML = `<h4>Department II</h4><p class="sub">consumer goods</p>
+    ${row("Production", fm(s.outII))}${row("Sold", fm(s.salesII))}${row("Unsold stock", fm(s.unsoldII), s.unsoldII > 1e-9)}${row("Workers", fm(s.workII))}`;
+  $("flows").innerHTML = `<div class="flow"><span class="arr">→</span><span>II's orders for means of production</span><b class="k-c">${fm(s.ordersII)}</b></div>
+    <div class="flow"><span class="arr">←</span><span>Consumer goods bought by Dept I's people</span><b class="k-v">${fm(s.toI)}</b></div>`;
+  $("pRes").textContent = fm(s.reserve); $("pW").textContent = fm(s.wages); $("pC").textContent = fm(s.cons); $("pU").textContent = fm(s.unsold);
+  const pts = k => PATH.slice(0, t + 1).map((p, i) => [i, p[k] / PATH[0][k] * 100]);
+  $("chartbox").innerHTML = `<p class="chart-title" style="margin-top:12px">Production, % of round 0</p>
+    <div class="legend"><span><i style="background:#9fb3c8"></i>Dept I</span><span><i style="background:#f2b45a"></i>Dept II</span></div>` +
+    Econ.lineSVG([{ points: pts("outI"), color: "#9fb3c8" }, { points: pts("outII"), color: "#f2b45a" }],
+      { xmin: 0, xmax: CR.rounds, ymin: 50, ymax: 100, yticks: 5, yfmt: v => Math.round(v) + "%", height: 210,
+        xticksAt: [0, 1, 2, 3, 4, 5], xfmt: v => "round " + v, label: "Production of each department by round" });
+}
+function rules(n) {
+  $("rules").innerHTML = n === 1 ? `<h3 style="font-size:1.15rem;margin-bottom:4px">The rules: simple reproduction</h3>
+      <p>Each department's output is worth <strong>c + v + s</strong>. Every year each department must replace the means of production it used up (<strong>c</strong>); its workers spend their wages (<strong>v</strong>) on consumer goods; and, in <em>simple reproduction</em>, which means no growth, its capitalists spend all their surplus value (<strong>s</strong>) on consumer goods too.</p>
+      <p class="muted" style="font-size:.85rem">The numbers are Marx's own, from <em>Capital</em>, vol. II, ch. 20. Hunt describes the two-sector argument on p. 239 but does not give the schema.</p>`
+    : `<h3 style="font-size:1.15rem;margin-bottom:4px">The rules of the crisis</h3>
+      <p>Start from Marx's balanced schema, with one worker for each unit of wages. <strong>Round 1:</strong> labour-saving machinery lets both departments make the same output with a fifth fewer workers. Wages fall from 1,500 to 1,200; 300 workers join the reserve army. Capitalists keep spending 1,500 on consumer goods, as before; the extra profit was meant for new capacity.</p>
+      <p><strong>From round 2:</strong> a department left with unsold stock cuts production by a tenth. It employs a tenth fewer workers, buys a tenth fewer means of production, and its capitalists cut their own spending by a tenth. Prices do not change.</p>
+      <p class="muted" style="font-size:.85rem">A stated version of the crisis Hunt describes on pp. 239–240. The rules and every number after round 0 are ours.</p>`;
+}
+
+// ---------- Act I: the balance ----------
+function act1() {
+  rules(1); drawSchema(SCH.I, SCH.II, false);
+  $("act").textContent = "Act I";
+  $("stage").innerHTML = `<div class="event"><p>To see how a crisis can start, Marx divided the economy into two departments: one producing means of production, the other consumer goods [p. 239]. Department I's 6,000 of machines and materials are no use to its own workers, who need food; Department II's 3,000 of food and clothing cannot replace its worn-out machines. Each must sell to the other.</p></div>
+    <p><strong>Sort the money.</strong> For each part of each department's output, whose goods does that money buy?</p>
+    <table class="pred">${BLOCKS.map(b => `<tr data-k="${b.k}"><td>${BL[b.k]}: <strong>${fm(valOf(b))}</strong></td>
+      <td><div class="opts">${["I", "II"].map(d => `<button type="button" data-d="${d}" aria-label="${BL[b.k]} buys Department ${d} goods">${d}</button>`).join("")}</div></td>
+      <td class="mark"></td></tr><tr class="hidden" data-w="${b.k}"><td colspan="3" class="why"></td></tr>`).join("")}</table>
+    <button class="btn primary" id="chk" disabled>Check the sorting</button><div id="a1"></div>`;
+  const pick = {};
+  $("stage").querySelectorAll("tr[data-k]").forEach(tr => tr.querySelectorAll("button").forEach(b => b.onclick = () => {
+    pick[tr.dataset.k] = b.dataset.d;
+    tr.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    $("chk").disabled = Object.keys(pick).length < BLOCKS.length;
+  }));
+  $("chk").onclick = () => {
+    const WHY = {
+      c: d => `Constant capital is the value of machines and materials used up. Dept ${d} must buy new ones, and only Dept I makes them.`,
+      v: d => `Dept ${d}'s workers spend their wages on food, clothing and housing: Dept II goods.`,
+      s: d => `In simple reproduction, Dept ${d}'s capitalists consume all their surplus value: Dept II goods.`,
+    };
+    BLOCKS.forEach(b => {
+      const tr = $("stage").querySelector(`tr[data-k="${b.k}"]`), ok = pick[b.k] === b.buys;
+      score(ok);
+      tr.querySelector(".mark").innerHTML = ok ? `<span style="color:var(--right)">✓</span>` : `<span style="color:var(--wrong)">✗</span>`;
+      tr.querySelectorAll("button").forEach(x => { x.disabled = true; if (x.dataset.d === b.buys) x.classList.add("correct"); });
+      const w = $("stage").querySelector(`tr[data-w="${b.k}"]`); w.classList.remove("hidden");
+      w.querySelector("td").innerHTML = (ok ? "" : `<strong style="color:var(--wrong)">It buys Dept ${b.buys} goods.</strong> `) + WHY[b.part](b.d);
+    });
+    $("chk").remove(); drawSchema(SCH.I, SCH.II, true); balance();
+  };
+}
+function balance() {
+  const host = $("a1"), m = market(SCH.I, SCH.II);
+  host.innerHTML = `<p style="margin-top:12px">The board now shows the demand for each department's output. Both markets clear: ${fm(m.demandI)} = ${fm(m.outI)} and ${fm(m.demandII)} = ${fm(m.outII)}.</p><div id="b1"></div><div id="b2"></div><div id="b3"></div><div id="b4"></div><div id="b5"></div>`;
+  Learn.num($("b1"), { label: "Across the line, one way", q: "How much of Department I's output must Department II buy?", answer: m.toII, tol: 0.5,
+    misses: [{ when: v => Math.abs(v - 6000) < 1, fb: "That is all of Dept I's output. Most of it, cI, Dept I buys from itself." },
+             { when: v => Math.abs(v - 4000) < 1, fb: "4,000 is cI: Dept I replacing its own machines. What does Dept II buy?" },
+             { when: v => Math.abs(v - 3000) < 1, fb: "3,000 is Dept II's whole output. Dept II buys only its constant capital from Dept I." }],
+    reveal: "Dept II buys its constant capital from Dept I: cII = 2,000.",
+    fbRight: "Dept II replaces its used-up machines and materials: <strong>cII = 2,000</strong>.",
+    onSolve: ok => { score(ok); b2(); } });
+  function b2() {
+    Learn.num($("b2"), { label: "And the other way", q: "How much of Department II's output do Department I's workers and capitalists buy?", answer: m.toI, tol: 0.5,
+      misses: [{ when: v => Math.abs(v - 1000) < 1, fb: "That counts only Dept I's workers (vI) or only its capitalists (sI). Both buy consumer goods." },
+               { when: v => Math.abs(v - 3000) < 1, fb: "That is all of Dept II's output. Dept II's own workers and capitalists buy part of it." },
+               { when: v => Math.abs(v - 1500) < 1, fb: "1,500 is everyone's wages. Count Dept I only: vI + sI." }],
+      reveal: "vI + sI = 1,000 + 1,000 = 2,000.",
+      fbRight: "vI + sI = 1,000 + 1,000 = <strong>2,000</strong>. The two flows across the board are equal.",
+      onSolve: ok => { score(ok); b3(); } });
+  }
+  function b3() {
+    Learn.mcq($("b3"), { label: "The condition", q: "In simple reproduction, which equality must hold for both departments to sell everything?",
+      choices: [
+        { ok: true, t: "vI + sI = cII: what Dept I's people spend on consumer goods equals what Dept II spends on means of production.",
+          fb: "Hunt: “the consumption goods demanded by the workers and capitalists in the sector producing capital goods had to balance the demand for capital goods by the capitalists in the sector producing consumer goods” [p. 239]. In Marx's numbers, 1,000 + 1,000 = 2,000." },
+        { t: "cI = cII: both departments must use the same amount of means of production.",
+          fb: "cI = 4,000 and cII = 2,000, yet both markets clear. cI never crosses the line: Dept I buys it from itself." },
+        { t: "vI + vII = sI + sII: wages must equal surplus value.",
+          fb: "That holds in Marx's numbers by coincidence (e = 1 in both) but is not what clears the markets. Change sI and sII together and see." },
+        { t: "Output of I = output of II.",
+          fb: "6,000 and 3,000 are not equal, and both markets clear." } ],
+      onSolve: ok => { score(ok); b4(); } });
+  }
+  function b4() {
+    drawSchema(PUZ.I, Object.assign({ c: null }, PUZ.II), false);
+    Learn.num($("b4"), { label: "Make it clear", q: `A different economy. Department I is ${fm(PUZ.I.c)}c + ${fm(PUZ.I.v)}v + ${fm(PUZ.I.s)}s. Department II has ${fm(PUZ.II.v)}v + ${fm(PUZ.II.s)}s. How large must Department II's constant capital be for both markets to clear?`, answer: puzzleC(), tol: 0.5,
+      misses: [{ when: v => Math.abs(v - 5000) < 1, fb: "cI stays inside Dept I. Balance what crosses the line." },
+               { when: v => Math.abs(v - 2000) < 1, fb: "That was Marx's cII. Here Dept I's workers and capitalists spend 1,500 + 1,500." },
+               { when: v => Math.abs(v - 1500) < 1, fb: "Count both Dept I's wages and its surplus value." }],
+      reveal: "cII = vI + sI = 1,500 + 1,500 = 3,000.",
+      fbRight: `cII = vI + sI = <strong>${fm(puzzleC())}</strong>. Check on the board: Dept I's output 8,000 meets demand 5,000 + 3,000; Dept II's output 5,000 meets demand 1,500 + 1,500 + 1,000 + 1,000.`,
+      onSolve: ok => { score(ok); drawSchema(PUZ.I, Object.assign({ c: puzzleC() }, PUZ.II), true); b5(); } });
+  }
+  function b5() {
+    const mb = market(SCH.I, BREAK);
+    Learn.mcq($("b5"), { label: "Break it", q: `Back to Marx's numbers, but Department II now runs ${fm(BREAK.c)}c + ${fm(BREAK.v)}v + ${fm(BREAK.s)}s. Department I is unchanged. What happens?`,
+      choices: [
+        { ok: true, t: `Dept II cannot sell ${fm(-mb.gapII)} of consumer goods, and Dept I's means of production fall ${fm(mb.gapI)} short of what is demanded.`,
+          fb: `Demand for II = 1,000 + 1,000 + 500 + 500 = ${fm(mb.demandII)} against output ${fm(mb.outII)}. Demand for I = 4,000 + 2,500 = ${fm(mb.demandI)} against ${fm(mb.outI)}. Hunt: “If this did not occur, supply would not equal demand in either sector” [p. 239].` },
+        { t: "Both markets still clear: Dept II simply buys more.",
+          fb: "Dept II buys 500 more means of production, but nobody buys 500 more consumer goods. vI + sI is still 2,000, not 2,500." },
+        { t: "Dept I is left with unsold machines.",
+          fb: "The opposite: Dept II wants 2,500 of means of production and Dept I has only 2,000 to spare after replacing its own." },
+        { t: "Only Dept II is affected; Dept I sells exactly as before.",
+          fb: "Every imbalance shows on both sides of the line. Look at the demand for Dept I's output." } ],
+      onSolve: ok => { score(ok); drawSchema(SCH.I, BREAK, true);
+        $("b5").insertAdjacentHTML("afterend", `<p style="margin-top:14px">The condition is easy to break. Hunt's question is what breaks it in practice.</p><button class="btn primary" id="go2">Act II: the crisis</button>`);
+        $("go2").onclick = act2; } });
+  }
+}
+
+// ---------- Act II: the crisis, round by round ----------
+const STORY = [null,
+  `<p><strong>Round 1: labour-saving machinery.</strong> To escape rising wages, capitalists in both departments have installed new machines. The same output now needs a fifth fewer workers: 300 are displaced. Total wages fall from 1,500 to 1,200; profits rise by 300. Capitalists go on spending 1,500 on consumer goods, as before.</p>
+   <blockquote class="q">“Labor-saving expansion permitted increases in total production without increasing the wages paid to workers.” <span class="cite">[Hunt, p. 239]</span></blockquote>`,
+  `<p><strong>Round 2: Department II reacts.</strong> It could not sell part of its output. Its capitalists “would certainly not want to add immediately to their production facilities” and would “cancel any plans to add to their already excessively large capital stock” [p. 240]. Under the rules: Dept II cuts production, workers, orders and its capitalists' spending by a tenth.</p>`,
+  `<p><strong>Round 3: Department I reacts.</strong> Its machines did not all sell, so it cuts production and its workforce by a tenth. Dept II cuts again too: its own layoffs in round 2 cut its own sales, leaving 90 unsold. Hunt: “When the production of capital goods decreased, workers were fired, total wages declined, and, consequently, consumer demand decreased” [p. 240].</p>`,
+  `<p><strong>Round 4.</strong> Both departments were left with unsold stock, so both cut by a tenth.</p>`,
+  `<p><strong>Round 5.</strong> Both are still left with unsold stock. Both cut again.</p>`];
+function act2() {
+  round = 0; fr = 0; fa = 0; shown = {}; saved = { right, asked };
+  rules(2); drawCrisis(0);
+  $("act").textContent = "Act II";
+  $("stage").innerHTML = `<div class="event"><p>Hunt's story of a crisis begins in a boom. The reserve army is drained, wages rise, and each capitalist, taking wages as given, does the profitable thing: installs labour-saving machinery [p. 239]. But the sizes of the two departments were set before the new machines arrived:</p>
+      <blockquote class="q">“after the restriction of workers' wages, the relative productive capacities did not correspond to the new redistribution of income between wages and profits” <span class="cite">[p. 239]</span></blockquote>
+      <p style="margin-top:12px">You are the market. The board shows round 0, Marx's balanced schema. Each round, forecast first, then see.</p></div>
+    <button class="btn primary" id="r1">Round 1</button>`;
+  $("r1").onclick = () => turn(1);
+}
+function turn(t) {
+  round = t;
+  $("act").textContent = `Act II · round ${t} of ${CR.rounds}`;
+  const keys = FORE[t];
+  $("stage").innerHTML = `<div class="event">${STORY[t]}</div>
+    <p style="margin:12px 0 0"><strong>Forecast:</strong> compared with round ${t - 1}, what happens to each?</p>
+    <table class="pred">${keys.map(k => `<tr data-k="${k}"><td>${NAME[k]}</td>
+      <td><div class="opts">${["↑", "=", "↓"].map(d => `<button type="button" data-d="${d}" aria-label="${NAME[k]}: ${d === "↑" ? "rises" : d === "↓" ? "falls" : "stays the same"}">${d}</button>`).join("")}</div></td>
+      <td class="mark"></td></tr><tr class="hidden" data-w="${k}"><td colspan="3" class="why"></td></tr>`).join("")}</table>
+    <button class="btn primary" id="adv" disabled>Play round ${t}</button><div id="post"></div>`;
+  const pick = {};
+  $("stage").querySelectorAll("tr[data-k]").forEach(tr => tr.querySelectorAll("button").forEach(b => b.onclick = () => {
+    pick[tr.dataset.k] = b.dataset.d;
+    tr.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    $("adv").disabled = Object.keys(pick).length < keys.length;
+  }));
+  $("adv").onclick = () => resolve(t, pick);
+}
+function whyC(k, a, b) {
+  const f = v => fm(v), ch = `${f(a[k])} → ${f(b[k])}`;
+  const W = {
+    unsoldII: b.unsoldII > a.unsoldII ? `Consumer demand = wages ${f(b.wages)} + capitalists' spending ${f(b.cons)} = ${f(b.demII)}, against output ${f(b.outII)}. Unsold: ${ch}.`
+      : `Dept II cut its own output by a tenth, so its unsold stock is smaller: ${ch}. But demand fell again too: the glut has not gone, it has shrunk with the department.`,
+    unsoldI: `Dept I's output fell, and so did the orders for it: ${ch}. A smaller pile, in a smaller department.`,
+    salesI: b.salesI === a.salesI ? `Dept II has not changed its orders yet: Dept I sells ${f(b.salesI)} as before. Its trouble is still to come.`
+      : `Dept I sells its own replacement ${f(b.demI - b.ordersII)} plus Dept II's orders ${f(b.ordersII)}: ${ch}.`,
+    reserve: `${a.workI + a.workII > b.workI + b.workII ? `${f(a.workI + a.workII - b.workI - b.workII)} more workers lost their jobs` : "No one was hired back"}: the reserve army goes ${ch}.`,
+    ordersII: `Dept II needs a tenth fewer means of production for a tenth less output, and adds nothing new: ${ch}.`,
+    workI: b.workI === a.workI ? `Dept I has not cut yet: ${f(b.workI)} workers. It sold less this round, and will act on it next round.` : `Dept I cut production by a tenth and laid off a tenth of its workers: ${ch}.`,
+    wages: `One worker per unit of wages. Laid-off workers stop buying: ${ch}.`,
+    salesII: `Wages ${f(b.wages)} + capitalists' spending ${f(b.cons)} = ${f(b.demII)}: ${ch}.`,
+    total: `Dept I ${f(b.outI)} + Dept II ${f(b.outII)} = ${f(b.total)}: ${ch}.`,
+    cons: `Capitalists who sell less spend less: ${ch}.`,
+  };
+  return W[k];
+}
+function resolve(t, pick) {
+  const a = PATH[t - 1], b = PATH[t], keys = FORE[t];
+  let got = 0;
+  keys.forEach(k => {
+    const tr = $("stage").querySelector(`tr[data-k="${k}"]`), truth = dir(a[k], b[k]), ok = pick[k] === truth;
+    if (ok) got++;
+    tr.querySelector(".mark").innerHTML = ok ? `<span style="color:var(--right)">✓</span>` : `<span style="color:var(--wrong)">✗</span>`;
+    tr.querySelectorAll("button").forEach(x => { x.disabled = true; if (x.dataset.d === truth) x.classList.add("correct"); });
+    const w = $("stage").querySelector(`tr[data-w="${k}"]`); w.classList.remove("hidden");
+    w.querySelector("td").innerHTML = (ok ? "" : `<strong style="color:var(--wrong)">It ${truth === "↑" ? "rose" : truth === "↓" ? "fell" : "stayed the same"}.</strong> `) + whyC(k, a, b);
+  });
+  right += got; asked += keys.length; fr += got; fa += keys.length; tally();
+  drawCrisis(t);
+  $("adv").outerHTML = `<div id="x"></div>`;
+  const next = () => { $("post").innerHTML = `<button class="btn primary" style="margin-top:12px" id="nx">${t < CR.rounds ? `Round ${t + 1}` : "End of Act II"}</button>`; $("nx").onclick = t < CR.rounds ? () => turn(t + 1) : endAct2; };
+  if (t === 1) return Learn.num($("x"), { label: "The first glut", q: "How much of Department II's output is left unsold in round 1?", answer: b.unsoldII, tol: 0.5,
+    misses: [{ when: v => Math.abs(v - 2700) < 1, fb: "2,700 is what was bought. How much of the 3,000 was not?" },
+             { when: v => Math.abs(v - 0) < 1, fb: "Capitalists spend as before, but wages fell by 300." }],
+    reveal: "Demand = 800 + 400 + 1,000 + 500 = 2,700; unsold = 3,000 − 2,700 = 300.",
+    fbRight: "3,000 − 2,700 = <strong>300</strong>. Workers were still creating surplus value embodied in commodities, but capitalists “could not transform these commodities into money, or realize their profits by selling these commodities in the market, because of lack of consumer demand” [p. 239].",
+    onSolve: ok => { score(ok); next(); } });
+  if (t === 2) return Learn.num($("x"), { label: "The glut crosses the line", q: "What are Department I's sales in round 2?", answer: b.salesI, tol: 0.5,
+    misses: [{ when: v => Math.abs(v - 6000) < 1, fb: "That was round 1. Dept II now orders a tenth less." },
+             { when: v => Math.abs(v - 1800) < 1, fb: "1,800 is Dept II's order. Dept I also sells 4,000 to itself." }],
+    reveal: "4,000 (Dept I's own replacement) + 1,800 (Dept II's orders) = 5,800.",
+    fbRight: "4,000 + 1,800 = <strong>5,800</strong>, so 200 of Dept I's machines and materials go unsold. A glut that began in consumer goods has reached the machine makers.",
+    onSolve: ok => { score(ok); next(); } });
+  if (t === 3) return Learn.mcq($("x"), { label: "Whose theory is this?", q: "Hunt contrasts Marx's crisis theory with “some early underconsumptionist theories.” What, on Hunt's reading, is the originating cause of Marx's depression?",
+    choices: [
+      { ok: true, t: "A structural imbalance between the productive capacities of the two sectors and the distribution of income between wages and profits.",
+        fb: "Hunt's words [p. 240]. Not simply “workers cannot afford the output,” but a mismatch between the sizes of the two departments and who gets the income. So “the first obvious sign of a depression might appear in either sector” [p. 240]." },
+      { t: "Workers' wages are always too low to buy back what they produce.",
+        fb: "That is the underconsumptionist idea Hunt sets Marx apart from. In round 0 wages were low too, and both markets cleared." },
+      { t: "Too little money in circulation.",
+        fb: "That is close to Mill's way of naming a glut, “an undersupply of money” [p. 193]. Nothing in these rounds turns on the money supply." },
+      { t: "Bad harvests raising the price of food.",
+        fb: "No harvest appears in the story. The shock was labour-saving machinery." } ],
+    onSolve: ok => { score(ok); next(); } });
+  if (t === CR.rounds) return Learn.mcq($("x"), { label: "The cycle", q: `Five rounds on, the reserve army has grown from 100 to ${fm(PATH[t].reserve)}. In Marx's account, what does this do for the next upswing?`,
+    choices: [
+      { ok: true, t: "It refills the pool of unemployed whose competition holds wages down, so the next period of activity and high pressure can begin.",
+        fb: "Marx, quoted by Hunt: the “decennial cycle” of “periods of average activity, production at high pressure, crisis and stagnation, depends on the constant formation, the greater or less absorption, and the re-formation of the industrial reserve army” [p. 240]." },
+      { t: "Nothing: unemployment has no effect on wages in Marx.",
+        fb: "In Marx the reserve army is exactly what keeps wages near the value of labour power [pp. 238–239]." },
+      { t: "It proves that the population has grown too fast, as Malthus said.",
+        fb: "No one was born here: the 300 and the rest lost their jobs to machines and to the slump. Marx rejected Malthus's population law [p. 238]." },
+      { t: "It brings the economy back automatically, which is why crises are only temporary.",
+        fb: "That is the claim Mill made in defending Say's law [p. 193]. Marx sees a recurring cycle, not a return to rest." } ],
+    onSolve: ok => { score(ok); next(); } });
+  next();
+}
+function endAct2() {
+  const need = Math.ceil(fa * 0.7), pass = fr >= need, p = PATH[CR.rounds];
+  $("act").textContent = "Act II · over";
+  $("stage").innerHTML = `<h2 style="font-size:1.6rem">${pass ? "A general glut" : "Not yet"}</h2>
+    <p>You forecast <strong>${fr} of ${fa}</strong> moves right first time.${pass ? "" : ` Act III needs ${need}. Follow the chain one link at a time: who buys from whom, and who has acted <em>this</em> round.`}</p>
+    <p>From one shock to wages, both departments shrank every round: Dept I to ${fm(p.outI)}, Dept II to ${fm(p.outII)}, with unsold stock in both. Hunt: “The result was a general glut, or surfeit of commodities, in both sectors” [p. 240]. The reserve army went from 100 to ${fm(p.reserve)}.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px">${pass ? `<button class="btn primary" id="go3">Act III: misery and the course question</button>` : `<button class="btn primary" id="again2">Replay Act II</button>`}</div>`;
+  if (pass) $("go3").onclick = act3;
+  else $("again2").onclick = () => { right = saved.right; asked = saved.asked; tally(); act2(); };
+}
+
+// ---------- Act III: alienation, misery, and the course question ----------
+function act3() {
+  $("act").textContent = "Act III";
+  $("stage").innerHTML = `<div class="event"><p>The crisis is one cost of accumulation. Marx saw a second, paid every day, in good years and bad. Through work, Hunt explains, human beings develop their senses and intellect; under capitalism the worker's labour power is a commodity, his product belongs to someone else, and whether he works at all is settled by the market [pp. 240–241]. Marx called this <em>alienation</em>, the condition of being separated from one's own work, product and fellow workers:</p>
+      <blockquote class="q">“The worker therefore only feels himself outside his work, and in his work feels outside himself. He is at home when he is not working, and when he is working he is not at home.” <span class="cite">[p. 241]</span></blockquote></div>
+    <div id="c1"></div><div id="c2"></div><div id="c3"></div><div id="c4"></div><div id="fin"></div>`;
+  Learn.mcq($("c1"), { label: "Increasing misery", q: "Marx wrote that “in proportion as capital accumulates, the lot of the labourer, be his payment high or low, must grow worse” [p. 242]. What did he mean, on Hunt's reading?",
+    choices: [
+      { ok: true, t: "Alienation deepens as capital accumulates, even if wages rise.",
+        fb: "Hunt: Marx “definitely was not asserting that wages were going to decline. He clearly was referring to an increase in alienation and general misery” [p. 243]. In <em>Capital</em> Marx even expected wages to rise as accumulation proceeded [p. 242]." },
+      { t: "Real wages fall steadily toward starvation.",
+        fb: "Hunt says many writers read it this way, and that Marx held this only once, in his youth. His mature writings contain no argument that wages would continuously decline [p. 242]." },
+      { t: "The reserve army grows until no one is employed.",
+        fb: "The reserve army is drained in booms and refilled in slumps; it does not swallow the whole class." },
+      { t: "Misery grows only during crises, and disappears in booms.",
+        fb: "“Be his payment high or low”: the lot of the labourer grows worse in good times and bad." } ],
+    onSolve: ok => { score(ok); c2(); } });
+  function c2() {
+    Learn.mcq($("c2"), { label: "The golden chain", q: "Marx wrote that a rise in wages from accumulation “only means, in fact, that the length and weight of the golden chain the wage-worker has already forged for himself, allow of a relaxation of the tension of it” [p. 242]. What is the chain?",
+      choices: [
+        { ok: true, t: "The wage relation itself: higher pay loosens it but does not end the exploitation.",
+          fb: "Marx compares it to a slave's better food and clothing, which do not do away with the exploitation of the slave [p. 242]. A raise is “at best a quantitative diminution of the unpaid labour,” which “can never reach the point at which it would threaten the system itself.”" },
+        { t: "Debts workers owe to shopkeepers.",
+          fb: "Nothing about debt here. The chain is something the worker forges by working for wages." },
+        { t: "The Factory Acts that limit the working day.",
+          fb: "Those loosen the chain, if anything. Marx's chain is the wage relation." },
+        { t: "Gold money, which ties every country to the same prices.",
+          fb: "A figure of speech: the chain is “golden” because it is paid in wages." } ],
+      onSolve: ok => { score(ok); c3(); } });
+  }
+  function c3() {
+    Learn.mcq($("c3"), { label: "Say, Mill, Marx", q: "Three answers to the question whether all markets can be glutted at once. Say: “Produce opens a vent for produce” [p. 137]. Mill: a glut is really “an undersupply of money,” an evil but a “temporary” one [p. 193]. Which is Marx's answer, as this game played it?",
+      choices: [
+        { ok: true, t: "Yes: a general glut grows out of production itself, when the split of income between wages and profits stops matching the capacities of the two departments; and it recurs, in a cycle.",
+          fb: "Hunt lists Marx with Malthus and Keynes among those who rejected Say's law [p. 137]. You watched it: one change in the distribution of income, a glut in Dept II, then in Dept I, then in both [pp. 239–240], and a “decennial cycle” to follow." },
+        { t: "No: what one department fails to sell, the other buys, so gluts cancel out.",
+          fb: "That is Say: a glut of some goods with a shortage of others [p. 137]. In rounds 4 and 5 both departments had unsold stock at the same time." },
+        { t: "Yes, but only because there is too little money; print more and it ends.",
+          fb: "That is closer to Mill's renaming. Nothing in the game involved the quantity of money." },
+        { t: "Yes, because landlords spend too little on servants and the arts.",
+          fb: "That is Malthus's account of effectual demand [pp. 84–85]. There are no landlords in Marx's two departments." } ],
+      onSolve: ok => { score(ok); c4(); } });
+  }
+  function c4() {
+    Learn.mcq($("c4"), { label: "The course question", q: "Is capitalism, for Marx, a system of harmony or of conflict?",
+      choices: [
+        { ok: true, t: "Conflict: exchange looks like freedom and equality, but beneath it capital lives on surplus labour, and its own accumulation produces crises and growing alienation.",
+          fb: "Marx's charge against Bastiat and the “bourgeois economists” was that they saw only exchange, where “Freedom, Equality, Property and Bentham” rule [p. 213]. In production he found exploitation; in accumulation, a falling rate, a reserve army, crises and misery. The conflict is not an accident of bad policy: it is how the system moves." },
+        { t: "Harmony: crises are temporary, and in the long run the market returns to full employment.",
+          fb: "That is Mill's defence of Say's law. Keynes's reply: “In the long run we are all dead” [p. 193]." },
+        { t: "Harmony, as long as workers are paid the full value of their labour power.",
+          fb: "Marx's whole argument assumes workers are paid the value of their labour power, and surplus value still appears, because a day's labour creates more value than a day's labour power costs [pp. 216–219]. For Marx, equal exchange is the very form exploitation takes." },
+        { t: "Conflict, but only between nations, not between classes.",
+          fb: "Foreign trade appears in Marx as a counteracting influence. His central conflict is between capital and labour." } ],
+      onSolve: ok => { score(ok); finish(); } });
+  }
+  function finish() {
+    $("fin").innerHTML = `<h2 style="font-size:1.6rem;margin-top:22px">What you should be able to say</h2>
+      <ol><li><strong>Two departments:</strong> I makes means of production, II consumer goods. In simple reproduction both markets clear only if <strong>vI + sI = cII</strong> (Marx's numbers: 1,000 + 1,000 = 2,000) [p. 239].</li>
+        <li><strong>The crisis:</strong> labour-saving investment restricts wages while capacities stay where they were. Consumer goods pile up; Dept II cancels orders; Dept I lays off workers; wages and consumer demand fall again; a general glut in both sectors follows [pp. 239–240].</li>
+        <li><strong>The cause:</strong> a structural imbalance between the sectors' capacities and the distribution of income between wages and profits, not simply low wages [p. 240].</li>
+        <li><strong>The cycle:</strong> crises re-form the reserve army, which makes the next upswing possible: the “decennial cycle” [p. 240].</li>
+        <li><strong>Misery:</strong> as capital accumulates the worker's lot grows worse, in alienation, even if wages rise [pp. 240–243].</li></ol>
+      <p><strong>For the course question.</strong> Say saw harmony: every product finds a buyer. Mill saw conflict in crises but kept Say's law by renaming the glut and calling it temporary. Marx puts conflict at the centre: between capital and labour over the working day and the wage, among capitalists in the race to mechanize, and between what the system can produce and what its distribution of income lets people buy.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn primary" href="exam.html">Next: The Examination →</a><button class="btn" id="replayAll">Play again from Act I</button></div>`;
+    Ledger.complete("g-schemes", { right, asked });
+    $("replayAll").onclick = start;
+    Learn.open($("fin"), true);
+  }
+}
+
+function start() { right = 0; asked = 0; tally(); act1(); }
+start();
+})();
+</script>
+</body>
+</html>

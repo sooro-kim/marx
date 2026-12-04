@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Critics and Legacy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Pinyon+Script&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .era { margin: 52px 0 18px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+    .era h2 { margin: 0; }
+    .era span { color: var(--ink-soft); font-style: italic; }
+    .person { display: grid; grid-template-columns: 160px 1fr; gap: 24px; align-items: start; }
+    .person + .person { margin-top: 24px; }
+    .person .role { color: var(--accent); font-family: var(--f-display); font-weight: 600; font-size: 1.1rem; margin: -4px 0 8px; }
+    .person .years { color: var(--ink-soft); font-size: .95rem; }
+    .person .hook { font-size: 1.02rem; }
+    .person .monogram { font-size: 3.2rem; }
+    @media (max-width: 620px) { .person { grid-template-columns: 1fr; } .person .portrait-frame { max-width: 180px; } }
+    .tally { position: sticky; top: 72px; z-index: 5; background: rgba(20,20,22,.92); padding: 8px 0; color: var(--ink-soft); font-size: .92rem; }
+    .verdict { margin-top: 56px; border-top: 3px double var(--rule); padding-top: 28px; }
+  </style>
+</head>
+<body data-step="critics">
+<main class="wrap">
+  <header class="page-head">
+    <p class="eyebrow">Critics &amp; Legacy</p>
+    <h1>Who Marx answered, and who answered Marx</h1>
+    <p class="lede">Twelve thinkers, from the economists he learned from to the textbook you are reading. Each card stays half-closed until you name the doctrine of Marx's that the person shaped, attacked, or carried on. You can only do that if you know the doctrines.</p>
+  </header>
+  <div class="tally" id="tally"></div>
+  <div id="people"></div>
+
+  <section class="verdict prose">
+    <h2>Harmony or conflict?</h2>
+    <p>Marx granted the first half of the harmony argument. In the sphere of exchange, buyer and seller meet as equals, each owns what he sells, nobody takes anything by force, and each serves the other in order to serve himself (Hunt pp. 205–6). He did not call this an illusion. He called it the surface: the harmony of capitalism is visible only to someone who accepts “the assertion that there exists only one single economic relation” (p. 206), namely exchange.</p>
+    <p>Beneath the surface, in production, he found conflict, and he found it in the same act of fair exchange. The worker sells his labour power at its value and works past the hours that replace it. Every hour by which the day is lengthened is an hour of surplus labour for the capitalist, so the length of the day was settled by “centuries of struggle between capitalist and labourer” (pp. 221–22). Accumulation then brings labour-saving machinery, which refills the reserve army of the unemployed and holds wages down (p. 239); it pushes the rate of profit to fall (p. 237); and it throws the two departments of production out of balance, so that crises come as “a general glut, or surfeit of commodities, in both sectors” (p. 240).</p>
+    <p>That puts Marx at the far end of the course question from Say's law, which denied that a general glut could happen at all. It also separates him from Mill. Mill admitted the crises but called the glut an “undersupply of money” (Hunt p. 193), and he thought distribution was a human arrangement that reform could improve. For Marx, distribution follows from the property forms of the mode of production (p. 204), so the conflict cannot be reformed out of capitalism; it ends only with capitalism itself: “The expropriators are expropriated” (p. 243). Hunt's verdict is that Marx was no “infallible seer” of when that would happen, but that his framework “continued to prove highly useful to this day in providing an understanding of the structure and functioning of capitalism” (p. 244).</p>
+  </section>
+  <p class="cite" style="margin-top:28px">Based on Hunt &amp; Lautzenheiser, ch. 9, pp. 202–246, with ch. 7, pp. 168–70 (Hodgskin); ch. 8, pp. 186 and 193 (Mill, Keynes); ch. 10, pp. 247–54 (Jevons); ch. 11, p. 310 (Böhm-Bawerk); ch. 13, p. 363 (Lenin); and ch. 19, p. 522 (Bortkiewicz). Facts not in Hunt (Smith's account of a stock accumulated before the division of labour, Böhm-Bawerk's book of 1896, Bortkiewicz's life, Keynes's <em>General Theory</em>) come from the works listed on the <a href="sources.html">Sources</a> page.</p>
+</main>
+<script src="js/site.js"></script>
+<script src="js/learn.js"></script>
+<script>
+const D = {
+  capital: "Capital is a social relation, a power over labour, not just a stock of tools",
+  hist: "Each mode of production has its own forms of property, and they decide distribution",
+  exchange: "Seen only through exchange, capitalism appears as freedom, equality, and harmony",
+  ltv: "Value is the socially necessary labour time needed to produce a commodity",
+  surplus: "Surplus value: labour power is paid its value, and works longer than it takes to produce it",
+  transform: "Competition turns values into prices of production and redistributes surplus value",
+  primitive: "Capital began in force and expropriation, not in the saving of a frugal elite",
+  falling: "A rising organic composition of capital makes the rate of profit tend to fall",
+  reserve: "Labour-saving machinery keeps up an industrial reserve army of the unemployed",
+  crisis: "Imbalance between the two departments brings general gluts in a recurring cycle",
+  foreign: "Foreign trade and the need for an ever-expanding market hold off the fall of profit",
+  misery: "Alienation and increasing misery, whether wages are high or low",
+};
+const ERAS = [
+  ["The economists he read", "1776–1850"],
+  ["His partner, and the first replies", "1844–1907"],
+  ["The twentieth century", "1916–2011"],
+];
+const PEOPLE = [
+  { era: 0, name: "Adam Smith", years: "Wealth of Nations, 1776", role: "The first classical economist", tag: "mixed", tl: "Teacher and target", img: "smith.png",
+    hook: "Smith argued that a stock of capital has to be accumulated before labour can be divided among many trades. Marx, Hunt says, was “deeply influenced by the theories of value and profits of Smith and Ricardo” (p. 203), and found Smith the least unhistorical of the economists.",
+    ask: "Marx asked where that first stock of capital, and a class with nothing but its labour power to sell, had really come from. His answer is which doctrine?",
+    ans: "primitive", not: ["capital"], miss: "The question is about the historical origin of the first capital, and of the two classes.",
+    body: `<p>In <em>Capital</em> Marx named Smith's stock accumulated in advance “primitive accumulation,” and said the economists told its story like a moral tale of a frugal elite and lazy rascals. “In actual history it is notorious that conquest, enslavement, robbery, murder, briefly force, play the part” (Hunt p. 233). Hunt adds a second criticism: the “great naivete of Smith's invisible-hand argument” came from looking only at the act of exchange (p. 211).</p>` },
+  { era: 0, name: "David Ricardo", years: "Principles, 1817", role: "The theorist of labour value", tag: "mixed", tl: "Teacher and target", img: "ricardo.png",
+    hook: "Ricardo held that the labour embodied in production is the primary determinant of exchange values, and treated differences in the ratio of machinery to labour as secondary influences on prices (Hunt p. 208).",
+    ask: "In volume 1 of <em>Capital</em>, Marx took Ricardo's view as his first approximation. Which doctrine of Marx's rests on it?",
+    ans: "ltv", not: ["transform"], miss: "Ricardo's view is about what determines exchange value.",
+    body: `<p>Marx sharpened it: the labour that counts is “socially necessary” and abstract, and value is a social relation found only where producers work in isolation for the market (pp. 207–9). In volume 3 he followed Ricardo again: “Like Ricardo, he believed that in industries with a higher than average organic composition of capital, prices of production would be higher than values” (p. 227).</p>` },
+  { era: 0, name: "Thomas Hodgskin", years: "Labour Defended against the Claims of Capital, 1825", role: "Labour writer of the 1820s", tag: "ally", tl: "Forerunner", mono: "TH",
+    hook: "Hodgskin called capital “a sort of cabalistic word, like Church or State,” one of the terms invented by “those who fleece the rest of mankind to conceal the hand that shears them” (Hunt p. 169).",
+    ask: "Hunt says nearly every economist before Marx treated capital as a universal element of all production, “with the exception, as we have seen, of Hodgskin” (p. 204). Which doctrine did Hodgskin and Marx share?",
+    ans: "capital", not: ["hist", "primitive"], miss: "The point concerns what capital is.",
+    body: `<p>Hodgskin argued that tools and machines are useless without labour and are “perpetually being used up and recreated by coexisting labor” (Hunt p. 169). Marx agreed that capital is, among other things, an instrument of production, but its specific quality is “the power of capital to yield profits to a special social class” (p. 204). Marx “quoted frequently and approvingly” from Hodgskin, yet was “highly critical of many of their ideas” (p. 203): Hodgskin “was not a socialist,” and thought private property decreed by nature (p. 170).</p>` },
+  { era: 0, name: "John Stuart Mill", years: "Principles of Political Economy, 1848", role: "The eclectic", tag: "critic", tl: "Opponent", img: "mill.png",
+    hook: "Mill opened his <em>Principles</em> by separating the laws of production, fixed by nature, from the laws of distribution, which he said were “partly of human institution” (Hunt p. 186).",
+    ask: "Marx objected to Mill's “total separation of production and distribution” (Hunt p. 204). Which doctrine of Marx's did that separation deny?",
+    ans: "hist", not: ["capital", "foreign"], miss: "Marx's objection was that the way wealth is produced, and under which property forms, decides who gets it.",
+    body: `<p>“There were innumerable forms of property, Marx insisted, and each particular mode of production had its particular forms of property, and these forms of property determined distribution” (Hunt p. 204). Marx took Mill “seriously as an intellectual opponent” (p. 203), and on one point they were close: on foreign trade as a check to falling profits, “Marx's analysis was very similar to Mill's” (p. 237).</p>` },
+  { era: 0, name: "Frédéric Bastiat", years: "Economic Harmonies, 1850", role: "The pure utilitarian", tag: "critic", tl: "Opponent", mono: "FB",
+    hook: "For Bastiat every exchange benefits both parties, and all of economic life is a series of exchanges. As Hunt sums him up, “political economy is exchange” (p. 205).",
+    ask: "Marx replied that if you look only at exchange, the conflicts of capitalism vanish from view. Which doctrine is that?",
+    ans: "exchange", not: ["hist"], miss: "Marx's complaint about Bastiat concerns where Bastiat looked.",
+    body: `<p>In exchange, “all inherent contradictions of bourgeois society appear extinguished in money relations as conceived in a simple form,” and economists and democrats alike take refuge there “in order to construct apologetics for the existing economic relations” (Hunt p. 206). Marx's reply was to leave the market for “the hidden abode of production” (p. 213), where the buyer of labour power gets more value than he pays for.</p>` },
+  { era: 1, name: "Friedrich Engels", years: "1820–1895", role: "Partner, co-author, and editor", tag: "ally", tl: "Partner", mono: "FE",
+    hook: "Son of a textile manufacturer whose firm had a mill in Manchester, author of <em>The Condition of the Working Class in England</em> (1845), co-author of the <em>Manifesto</em> (1848). After Marx died he edited volumes 2 (1885) and 3 (1894) of <em>Capital</em> (Hunt p. 202).",
+    ask: "The <em>Manifesto</em> says the bourgeoisie “has left remaining no other nexus between man and man than naked self-interest, than callous ‘cash payment’” (Hunt p. 241). Hunt quotes it to introduce which doctrine?",
+    ans: "misery", not: ["exchange"], miss: "Hunt quotes it in his section on what capitalism does to the worker as a person.",
+    body: `<p>Under capitalism, labour becomes “a mere commodity to be bought if a profit could be made,” and workers feel divorced from their work, their product, and each other: alienation (Hunt p. 241). Increasing misery, Hunt stresses, does not mean falling wages: when Marx wrote that the lot of the labourer “must grow worse,” he “definitely was not asserting that wages were going to decline” (p. 243).</p>` },
+  { era: 1, name: "William Stanley Jevons", years: "Theory of Political Economy, 1871", role: "Marginalist", tag: "critic", tl: "Opponent", mono: "WJ",
+    hook: "In 1871 Jevons and Carl Menger built economics on utility instead of labour. Hunt calls it the triumph of utilitarianism, arriving just as capital was being concentrated in giant corporations (pp. 247–49).",
+    ask: "Hunt says Jevons's capital theory aimed to refute Ricardo's conclusion that profits vary inversely with wages, because that conclusion “obviously demonstrated the fundamental antagonism between capital and labor, and Jevons did not like it” (p. 254). Which doctrine of Marx's rests on the same antagonism?",
+    ans: "surplus", not: ["ltv"], miss: "Think of what, in Marx, makes the worker's gain the capitalist's loss: the division of the working day.",
+    body: `<p>With a 10-hour day, if the hours needed to produce the worker's subsistence rise from 4 to 5, surplus labour falls from 6 hours to 5 and s/v from 1.5 to 1. Hunt: before Jevons, “Bentham, Say, Senior, and Bastiat had gone far in freeing the individualistic, utilitarian perspective from the ‘dangerous,’ class conflict conclusions of the labor theory perspective” (p. 248). Jevons completed the work.</p>` },
+  { era: 1, name: "Eugen von Böhm-Bawerk", years: "Karl Marx and the Close of His System, 1896", role: "Austrian economist", tag: "critic", tl: "Critic", mono: "EB",
+    hook: "Hunt says he “imagined that he had formulated the definitive critique of Marx” (p. 310). In 1896, two years after volume 3 of <em>Capital</em> appeared, he argued that its prices of production contradicted the labour theory of value of volume 1.",
+    ask: "Hunt rejects “the erroneous charge of a logical error in Marx's analysis,” insisting that s/v, interpreted as surplus value created, “remains equal among all industries” (p. 228). Which doctrine is in dispute?",
+    ans: "transform", not: ["ltv", "surplus"], miss: "The dispute is about volume 3, where prices differ from values.",
+    body: `<p>For Hunt there is “absolutely no inconsistency”: surplus value is created in proportion to living labour, then redistributed by competition when prices of production form (p. 228). Böhm-Bawerk also rejected the theory of exploitation itself: for Marx, he wrote, “capital is the same thing as ‘means of exploitation,’” a distinction that falls if, as he believed he had shown, the exploitation theory is wrong (Hunt p. 310).</p>` },
+  { era: 1, name: "Ladislaus von Bortkiewicz", years: "“Value and Price in the Marxian System,” 1907", role: "Statistician and economist", tag: "mixed", tl: "Critic and corrector", mono: "LB",
+    hook: "Born in St Petersburg, he taught in Berlin. In 1907 he transformed the prices of inputs as well as outputs, the step Marx had left out. Hunt cites his article for the first such solution (p. 231, note 64).",
+    ask: "In that solution, Hunt says, “only two of Marx's three conditions held” (p. 231). Which doctrine of Marx's was being repaired?",
+    ans: "transform", not: ["ltv"], miss: "The solution concerns prices of production that differ from values.",
+    body: `<p>Profit rates came out equal and total profit equalled total surplus value, but the total of transformed prices “diverged from the total of untransformed prices” (Hunt p. 231). Bortkiewicz had assumed a gold industry whose value equalled its price of production, to serve as the measure (p. 522). Hunt: “A voluminous literature has offered numerous mathematical formulations, each usually claiming to be closer than the others to the spirit of Marx” (p. 231).</p>` },
+  { era: 2, name: "V. I. Lenin", years: "Imperialism, the Highest Stage of Capitalism, written 1916", role: "Leader of the Bolsheviks", tag: "ally", tl: "Disciple", mono: "VL",
+    hook: "Lenin began his book, like Hobson's, with the concentration of industry: “The enormous growth of industry,” he wrote, “and the remarkably rapid concentration of production in ever-larger enterprises are one of the most characteristic features of capitalism” (Hunt p. 363).",
+    ask: "Hunt says Marx's brief discussion of one counteracting influence on the falling rate of profit was “to become one of the bases for the theories of imperialism formulated by disciples of Marx” (p. 238). Which?",
+    ans: "foreign", not: ["falling"], miss: "Imperialism concerns the relation of capitalist countries to the rest of the world.",
+    body: `<p>Marx: “Capital invested in foreign trade can yield a higher rate of profit,” and foreign trade cheapens “the necessities of life for which variable capital . . . [was] exchanged” (Hunt p. 237). He also stated the principle the later theories made central: capitalism's “need for an ever-expanding market” (p. 238). Lenin joined it to Marx's law of concentration (p. 235).</p>` },
+  { era: 2, name: "John Maynard Keynes", years: "The General Theory, 1936", role: "Cambridge economist", tag: "mixed", tl: "Fellow critic of Say's law", img: "keynes.png",
+    hook: "Hunt calls Keynes “the most famous twentieth-century elaborator of Malthus's doctrine” of gluts (p. 193), and says he later joined Marx, Smith, Ricardo, and Mill in expecting the rate of profit to fall as capital accumulates (p. 237).",
+    ask: "In 1936 Keynes argued that total demand can fall short of output, so that a slump can last. Which doctrine of Marx's had already denied that supply creates its own demand?",
+    ans: "crisis", not: ["falling", "reserve"], miss: "Look for the doctrine about a general glut.",
+    body: `<p>In Marx's account, labour-saving investment holds wages down while output grows, consumer goods pile up, orders for machines are cancelled, and layoffs spread until there is “a general glut, or surfeit of commodities, in both sectors” (Hunt p. 240). Unlike early underconsumption theories, its cause is “a structural imbalance between the productive capacities of the two sectors and the distribution of income between wages and profits” (p. 240).</p>` },
+  { era: 2, name: "E. K. Hunt and Mark Lautzenheiser", years: "History of Economic Thought, 3rd ed., 2011", role: "Your textbook", tag: "mixed", tl: "Sympathetic critic", mono: "H&amp;L",
+    hook: "They defend Marx on the transformation problem and on the meaning of increasing misery, and argue that only events in capitalist economies could prove him wrong (p. 244).",
+    ask: "Their main criticism is Marx's “failure to discuss the relationship between the rate of surplus value and the organic composition of capital” (p. 238). Which doctrine does it weaken?",
+    ans: "falling", not: ["foreign", "transform"], miss: "Both ratios named appear in one formula: r = (s/v) ÷ (c/v + 1).",
+    body: `<p>The technical change that raises c/v can also make workers' necessities cheaper, so real wages and s/v may rise together, perhaps enough to raise the rate of profit; and “capital saving” innovations may have kept c/v from rising much at all (Hunt p. 238). So the falling rate of profit “was not an empirical prediction,” but a way of naming forces that pull in opposite directions (p. 238).</p>` },
+];
+
+let solved = Ledger.note("critics-solved") || [];
+function tally() {
+  document.getElementById("tally").textContent = solved.length === PEOPLE.length
+    ? "All twelve identified. Seal earned." : `${solved.length} of ${PEOPLE.length} identified · open every card to earn the seal`;
+}
+const host = document.getElementById("people");
+let era = -1;
+PEOPLE.forEach((p, i) => {
+  if (p.era !== era) { era = p.era; host.insertAdjacentHTML("beforeend", `<div class="era"><h2>${ERAS[era][0]}</h2><span>${ERAS[era][1]}</span></div>`); }
+  const card = document.createElement("article");
+  card.className = "card person";
+  card.innerHTML = `<figure class="portrait-frame">${p.img ? `<img src="images/${p.img}" alt="Portrait of ${p.name}" loading="lazy">` : `<div class="monogram">${p.mono}</div>`}</figure>
+    <div><span class="tag ${p.tag}">${p.tl}</span>
+      <h3>${p.name}</h3><p class="role">${p.role} <span class="years">· ${p.years}</span></p>
+      <p class="hook">${p.hook}</p><div class="slot"></div><div class="body hidden">${p.body}</div></div>`;
+  host.append(card);
+  const body = card.querySelector(".body");
+  if (solved.includes(i)) { body.classList.remove("hidden"); card.querySelector(".slot").innerHTML = `<p class="muted" style="font-size:.9rem">✓ Doctrine: ${D[p.ans]}</p>`; return; }
+  const others = Learn.shuffle(Object.keys(D).filter(k => k !== p.ans && !p.not.includes(k))).slice(0, 3);
+  Learn.mcq(card.querySelector(".slot"), {
+    label: "Name the doctrine", q: p.ask,
+    choices: [{ t: D[p.ans], ok: true, fb: "" }, ...others.map(k => ({ t: D[k], fb: p.miss }))],
+    onSolve: () => {
+      Learn.open(body);
+      if (!solved.includes(i)) solved.push(i);
+      Ledger.note("critics-solved", solved); tally();
+      if (solved.length === PEOPLE.length) Ledger.complete("critics");
+    } });
+});
+tally();
+</script>
+</body>
+</html>

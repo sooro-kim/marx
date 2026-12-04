@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marx in Quotes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Pinyon+Script&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .quote { position: relative; padding: 28px 28px 22px 64px; }
+    .quote::before { content: "\201C"; position: absolute; left: 18px; top: 4px; font-family: var(--f-display); font-size: 5rem; line-height: 1; color: var(--accent); }
+    .quote .full { font-family: var(--f-display); font-size: 1.35rem; line-height: 1.4; display: block; margin-bottom: 12px; }
+    .quote .full mark { background: rgba(229,87,75,.24); color: var(--ink); padding: 0 3px; border-radius: 3px; }
+    .quote .src { font-size: .85rem; color: var(--ink-soft); margin-bottom: 12px; }
+    .quote .note { font-size: .97rem; border-top: 1px solid var(--rule); padding-top: 12px; margin: 0; }
+    .quote .ask { margin: 0 0 4px; }
+    .quote .ask-q { font-family: var(--f-display); font-size: 1.3rem; line-height: 1.4; }
+    .blank { display: inline-block; min-width: 6em; border-bottom: 2px solid var(--accent); }
+    .tally { color: var(--ink-soft); margin-bottom: 18px; }
+    .group { margin: 40px 0 14px; }
+    @media (max-width: 520px) { .quote { padding: 24px 16px 18px 44px; } .quote::before { left: 8px; font-size: 4rem; } }
+  </style>
+</head>
+<body data-step="quotes">
+<main class="wrap">
+  <header class="page-head">
+    <p class="eyebrow">Quotes</p>
+    <h1>Marx in his own words, almost</h1>
+    <p class="lede">Each sentence is missing its key words. You will not remember them, so reason them out from his theory. Then the full passage and a note open.</p>
+  </header>
+  <p class="tally" id="tally"></p>
+  <div id="quotes"></div>
+  <p class="cite" style="margin-top:28px">All fourteen passages are quoted as they appear in Hunt &amp; Lautzenheiser, ch. 9, pp. 203–242, with Hunt's ellipses and square brackets. The “relations between things” passage, which Hunt interrupts with the words “Marx concluded,” is printed whole. Page numbers before the dot refer to the editions Hunt cites (the <em>Grundrisse</em> in Martin Nicolaus's translation, Vintage, 1973; <em>Capital</em>, 3 vols., Foreign Languages Publishing House, Moscow, 1961); page numbers after it are Hunt's.</p>
+</main>
+<script src="js/site.js"></script>
+<script src="js/learn.js"></script>
+<script>
+// before + key + after makes the full passage; "after" carries its own leading space or punctuation.
+// wrong: [choice, why it is wrong]. note: two sentences.
+const GROUPS = ["Method and value", "Exchange and circulation", "Labour power and the working day", "The origins of capital", "Accumulation and its laws"];
+const Q = [
+  { g: 0, before: "The whole profundity of those modern economists who demonstrate the eternity and harmoniousness of the existing social relations lies in this", key: "forgetting", after: ".",
+    wrong: [["understanding", "If the economists understood what is common to all production and what is specific to capitalism, Marx would have no complaint. The passage before this sentence says that difference must not be “forgotten.”"],
+            ["arithmetic", "Marx's charge is not about faulty calculation. It is that they lose sight of what belongs to one historical mode of production only."]],
+    src: "Grundrisse, p. 85 · Hunt p. 203",
+    note: "To make capitalism look eternal and harmonious, you must forget what distinguishes it from slave and feudal society. Marx's first step was to put that distinction back." },
+  { g: 0, before: "As use-values, commodities are, above all, of different qualities, but as exchange-values they are merely different", key: "quantities", after: ".",
+    wrong: [["utilities", "Utility belongs to use value, the first half of the sentence. As exchange values, commodities are compared only by how much."],
+            ["kinds of labour", "Different kinds of labour make different use values. As exchange values, all those differences are set aside."]],
+    src: "Capital, vol. 1, pp. 37–38 · Hunt p. 207",
+    note: "Qualities cannot be added or compared; quantities can. So Marx looks for the one thing all commodities share as a quantity, and finds labour time." },
+  { g: 0, before: "The labour-time socially necessary is that required to produce an article under normal conditions of production, and with the average degree of", key: "skill and intensity", after: " prevalent at the time.",
+    wrong: [["effort of the slowest worker", "Then the clumsiest producer would make the most valuable goods. Time wasted by one producer adds no value."],
+            ["machinery of the best firm", "The standard is “normal conditions of production,” not the best available."]],
+    src: "Capital, vol. 1, p. 39 · Hunt p. 209",
+    note: "Value is measured by the time society needs, not the time any one person spends. A coat that takes a slow tailor 16 hours, when 10 is normal, contains 10 hours of value." },
+  { g: 0, before: "Therefore, the relations connecting the labour of one individual with that of the rest appear, not as direct social relations between individuals at work, but as . . . relations between", key: "things", after: ".",
+    wrong: [["individuals at a distance", "The sentence has just said the relations do not appear as relations between individuals."],
+            ["classes", "Class relations are what Marx thinks lies beneath. What each producer sees is a market of commodities and their prices."]],
+    src: "Capital, vol. 1, p. 73 · Hunt p. 211",
+    note: "Each producer works alone and meets the others only through the commodities he buys and sells. Their dependence on one another appears as a movement of prices, which “rule the producers, instead of being ruled by them.”" },
+  { g: 1, before: "Turn and twist then as we may, the fact remains unaltered. If equivalents are exchanged, no surplus-value results, and if non-equivalents are exchanged, still no surplus-value results. Circulation, or the exchange of commodities, begets no", key: "value", after: ".",
+    wrong: [["harmony", "Harmony is not the question here. The sentence is about whether exchange, in total, creates anything."],
+            ["inequality", "Unequal exchange is the case just considered: one side gains what the other loses. The sentence draws the conclusion for both cases."]],
+    src: "Capital, vol. 1, p. 163 · Hunt p. 213",
+    note: "A seller who sells above value gains exactly what the buyer loses. So M′ cannot be explained inside the market, and Marx turns to production." },
+  { g: 1, before: "This sphere that we are deserting . . . is in fact a very Eden of the innate rights of man. There alone rule Freedom, Equality, Property and", key: "Bentham", after: ". Freedom, because both buyer and seller of a commodity . . . are constrained only by their own free will.",
+    wrong: [["Justice", "Marx is being sarcastic, and the fourth item is not an ideal. Think of the philosopher of self-interest the course met before Mill."],
+            ["Fraternity", "The French revolutionaries' triad ended with fraternity. Marx's list ends with something that suits a market of self-interested traders."]],
+    src: "Capital, vol. 1, p. 176 · Hunt p. 213",
+    note: "The passage goes on: “And Bentham, because each looks only to himself.” Everything Bastiat praised in exchange is true of exchange, and that, Marx says, is why the economists never left it." },
+  { g: 2, before: "For the conversion of his money into capital, therefore, the owner of money must meet in the market with the free labourer, free in the double sense, that as a free man he can dispose of his labour-power as his own commodity, and that on the other hand he", key: "has no other commodity for sale", after: ", is short of everything necessary for the realization of his labour-power.",
+    wrong: [["owns his own tools and materials", "Then he could sell boots or cloth instead of his labour power. “No boots can be made without leather.”"],
+            ["may change employers at will", "That belongs to the first freedom, owning his own person. The second “freedom” is a lack: freedom from any means of production."]],
+    src: "Capital, vol. 1, pp. 168–69 · Hunt p. 216",
+    note: "Free of masters and free of property. Hunt: such workers were “free” to make one of two choices, “starve or sell their labor power as a commodity.”" },
+  { g: 2, before: "The rate of surplus-value is therefore an exact expression for the", key: "degree of exploitation", after: " of labour-power by capital, or of the laborer by the capitalist.",
+    wrong: [["productivity", "Productivity is output per hour of work. The rate of surplus value compares unpaid hours with paid hours."],
+            ["rate of profit", "The rate of profit is s/(c + v). The rate of surplus value divides by v alone, and Marx keeps the two apart."]],
+    src: "Capital, vol. 1, pp. 217–18 · Hunt p. 220",
+    note: "s/v = surplus labour ÷ necessary labour. With Hunt's 4 necessary hours in a 10-hour day it is 1.5: an hour and a half for the capitalist for each hour the worker works for himself." },
+  { g: 2, before: "In its blind unrestrainable passion, its were-wolf hunger for", key: "surplus-labour", after: ", capital oversteps not only the moral, but even the merely physical maximum bounds of the working-day.",
+    wrong: [["machinery", "Machinery is bought, not hungered for past all bounds; and the sentence is about the length of the working day."],
+            ["higher prices", "Prices are set in the market. What a longer working day gives the capitalist is more hours of unpaid labour."]],
+    src: "Capital, vol. 1, pp. 264–65 · Hunt p. 221",
+    note: "Given the value of labour power, every hour added to the day is surplus labour. Capital, Marx says, “cares nothing for the length of life of labour-power,” and only law and struggle set limits." },
+  { g: 3, before: "This primitive accumulation plays in Political Economy about the same part as", key: "original sin", after: " in theology. Adam bit the apple, and thereupon sin fell on the human race.",
+    wrong: [["the creation", "Close, but the next sentence gives it away: Adam bit the apple, and sin fell on everyone after him."],
+            ["the miracles", "The economists' story is not about wonders. It explains present poverty by an ancient fault, as the next sentence shows."]],
+    src: "Capital, vol. 1, pp. 713–14 · Hunt p. 233",
+    note: "The economists' story: long ago a frugal elite saved and the lazy spent, and their descendants inherit wealth and poverty. Marx's reply: in actual history, “conquest, enslavement, robbery, murder, briefly force, play the part.”" },
+  { g: 3, before: "Force is the", key: "midwife", after: " of every old society pregnant with a new one.",
+    wrong: [["enemy", "Marx is describing how the state's power hastened the change from feudalism to capitalism, not opposed it."],
+            ["executioner", "The sentence goes on with “pregnant with a new one”: force helps the new society out, it does not merely kill the old."]],
+    src: "Capital, vol. 1, p. 751 · Hunt p. 234",
+    note: "The colonies, the national debt, modern taxation, and protection all used “the power of the State” to shorten the transition. In its beginning, capital comes “dripping from head to foot, from every pore, with blood and dirt.”" },
+  { g: 4, before: "Accumulate, accumulate! That is", key: "Moses and the prophets", after: "!",
+    wrong: [["the road to ruin", "For the capitalist, not accumulating is the road to ruin: competitors with newer methods will take his market."],
+            ["the miser's folly", "Marx contrasts the two: the miser hoards money out of circulation, while the capitalist is “a rational miser” who throws it back in."]],
+    src: "Capital, vol. 1, p. 595 · Hunt p. 220",
+    note: "Hunt calls it “the credo of capitalism”: surplus value becomes capital, which produces more surplus value, “in an endless, ceaseless drive to accumulate.”" },
+  { g: 4, before: "Moreover, the development of capitalist production makes it constantly necessary to keep increasing the amount of capital laid out in a given industrial undertaking, and competition makes the immanent laws of capitalist production to be felt by each individual industrial capitalist as", key: "external coercive laws", after: ". It compels him to keep constantly extending his capital, in order to preserve it, but extend it he cannot except by means of progressive accumulation.",
+    wrong: [["matters of personal taste", "If accumulation were a matter of taste, a capitalist could stop. The sentence says competition “compels him.”"],
+            ["natural laws he can safely ignore", "Ignoring them is just what competition does not allow: whoever stops extending his capital is driven to the wall."]],
+    src: "Capital, vol. 1, p. 592 · Hunt p. 235",
+    note: "Accumulation is not the capitalist's personal vice but the effect “of the social mechanism of which he is but one of the wheels.” From it Hunt derives four laws of motion: concentration, the falling rate of profit, crises, and increasing misery." },
+  { g: 4, before: "Accumulation of wealth at one pole is, therefore, at the same time accumulation of", key: "misery", after: ", agony of toil, slavery, ignorance, brutality [and] mental degradation at the opposite pole.",
+    wrong: [["wealth", "Then there would be no “opposite pole.” The sentence sets the two poles against each other."],
+            ["leisure", "The list that follows, “agony of toil, slavery, ignorance,” is the opposite of leisure."]],
+    src: "Capital, vol. 1, p. 645 · Hunt p. 242",
+    note: "Hunt insists this is not a forecast of falling wages: the lot of the labourer grows worse “be his payment high or low.” The misery is alienation, a life turned into working time for someone else." },
+];
+
+let solved = Ledger.note("quotes-solved") || [];
+const host = document.getElementById("quotes");
+function tally() {
+  document.getElementById("tally").textContent = solved.length === Q.length
+    ? `All ${Q.length} completed. Seal earned.` : `${solved.length} of ${Q.length} completed · complete all ${Q.length} to earn the seal`;
+}
+let grid = null, g = -1;
+Q.forEach((q, i) => {
+  if (q.g !== g) {
+    g = q.g;
+    host.insertAdjacentHTML("beforeend", `<h2 class="group">${GROUPS[g]}</h2>`);
+    grid = document.createElement("div"); grid.className = "grid two"; host.append(grid);
+  }
+  const card = document.createElement("article");
+  card.className = "card quote";
+  card.innerHTML = `<div class="slot"></div><div class="done hidden">
+    <span class="full">${q.before} <mark>${q.key}</mark>${q.after}</span>
+    <div class="src">${q.src}</div><p class="note">${q.note}</p></div>`;
+  grid.append(card);
+  const done = card.querySelector(".done");
+  if (solved.includes(i)) { done.classList.remove("hidden"); return; }
+  Learn.mcq(card.querySelector(".slot"), {
+    label: "Finish the sentence", q: `${q.before} <span class="blank">&nbsp;</span>${q.after}`,
+    choices: [{ t: q.key, ok: true, fb: "" }, ...q.wrong.map(([t, fb]) => ({ t, fb }))],
+    onSolve: () => {
+      card.querySelector(".slot").classList.add("hidden");
+      Learn.open(done);
+      if (!solved.includes(i)) solved.push(i);
+      Ledger.note("quotes-solved", solved); tally();
+      if (solved.length === Q.length) Ledger.complete("quotes");
+    } });
+});
+tally();
+</script>
+</body>
+</html>

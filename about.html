@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About Marx</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Pinyon+Script&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .about-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 56px; align-items: start; }
+    .facts { position: sticky; top: 96px; }
+    .facts dl { margin: 16px 0 0; }
+    .facts dt { font-family: var(--f-display); font-weight: 700; color: var(--accent); font-size: .95rem; letter-spacing: .06em; text-transform: uppercase; }
+    .facts dd { margin: 0 0 12px; font-size: .97rem; }
+    @media (max-width: 900px) { .about-layout { grid-template-columns: 1fr; } .facts { position: static; } }
+    .chapter { margin-bottom: 30px; }
+    .chapter h2 { font-size: 1.9rem; display: flex; gap: 12px; align-items: baseline; }
+    .chapter h2 .n { font: 400 2.2rem var(--f-script); color: var(--accent); }
+    .chapter .years { color: var(--ink-soft); font-size: .95rem; margin: -8px 0 10px; }
+    .chapter figure { margin: 6px 0 16px; }
+    .chapter figure img { width: 100%; max-height: 300px; object-fit: cover; object-position: center 15%; border-radius: 4px; border: 1px solid var(--rule); filter: sepia(.15); }
+    .closed { border: 1px dashed var(--rule); border-radius: var(--radius); padding: 18px; color: var(--ink-soft); }
+  </style>
+</head>
+<body data-step="about">
+<main class="wrap">
+  <header class="page-head">
+    <p class="eyebrow">About</p>
+    <h1>Karl Marx</h1>
+    <p class="lede">A doctorate in philosophy, a newspaper closed by the censor, three expulsions, thirty-four years of exile in London, and a book whose second and third volumes he never finished. His life comes in five short chapters. Each one ends with a question, and the next chapter opens when you answer it.</p>
+  </header>
+
+  <div class="about-layout">
+    <article class="prose" id="chapters"></article>
+    <aside class="card facts">
+      <figure class="portrait-frame"><img src="images/marx.png" alt="Photograph of Karl Marx by John Jabez Edwin Mayall, before 1875" loading="lazy"></figure>
+      <dl>
+        <dt>Born</dt><dd>5 May 1818, Trier, in the Prussian Rhineland</dd>
+        <dt>Died</dt><dd>14 March 1883, London, aged 64; buried in Highgate Cemetery</dd>
+        <dt>Family</dt><dd>Son of Heinrich Marx, a lawyer. Married Jenny von Westphalen in 1843</dd>
+        <dt>Education</dt><dd>Universities of Bonn (1835) and Berlin (from 1836); doctorate from Jena, 1841</dd>
+        <dt>Lived in</dt><dd>Cologne, Paris, Brussels, and London (from 1849)</dd>
+        <dt>Collaborator</dt><dd>Friedrich Engels (1820–1895), from 1844</dd>
+        <dt>Major works</dt><dd><em>Economic and Philosophic Manuscripts</em> (1844; published 1932)<br><em>The Poverty of Philosophy</em> (1847)<br><em>Manifesto of the Communist Party</em> (1848, with Engels)<br><em>Grundrisse</em> (1857–58; published 1939–41)<br><em>A Contribution to the Critique of Political Economy</em> (1859)<br><em>Capital</em>, vol. 1 (1867); vols. 2 (1885) and 3 (1894), edited by Engels</dd>
+        <dt>Argued with</dt><dd>Smith and Ricardo, on value and profit; Malthus, on population; Mill, on production and distribution; Senior and Bastiat, on abstinence and exchange</dd>
+      </dl>
+    </aside>
+  </div>
+  <p class="cite" style="margin-top:28px">Based on Hunt &amp; Lautzenheiser, <em>History of Economic Thought</em>, 3rd ed., ch. 9, pp. 202–246. Hunt gives few biographical facts. Details not in Hunt (family, universities, newspapers, exile, the International, the Commune, his death) are standard facts of his life as given in the <em>Stanford Encyclopedia of Philosophy</em> entry “Karl Marx” and in Wikipedia. See <a href="sources.html">Sources</a>.</p>
+</main>
+<script src="js/site.js"></script>
+<script src="js/learn.js"></script>
+<script>
+const CH = [
+  { title: "Trier, Bonn, and Berlin", years: "1818–1841",
+    text: `<p class="dropcap">Karl Marx was born on 5 May 1818 in Trier, an old town on the Moselle in the Rhineland, which had passed to Prussia three years before. His father, Heinrich Marx, was a lawyer from a Jewish family who had converted to Protestant Christianity. Karl grew up in a comfortable household and went to the local grammar school.</p>
+      <p>In 1835 he went to the University of Bonn to study law, and in 1836 he moved to the University of Berlin. There he turned from law to philosophy, and above all to G. W. F. Hegel, who had taught in Berlin until his death in 1831. For Hegel every form of society is one stage in a history, and each stage gives way to the next. Marx joined the Young Hegelians, a circle of younger followers who turned this way of thinking against religion and the Prussian state.</p>
+      <p>In 1836 he became engaged to Jenny von Westphalen, the daughter of a Prussian official in Trier. In 1841 he received a doctorate from the University of Jena for a dissertation on two Greek philosophers, Democritus and Epicurus. He hoped to teach philosophy, but the Prussian government was removing Young Hegelians from the universities, and no post came.</p>` },
+  { title: "Cologne, Paris, and Brussels", years: "1842–1847",
+    ask: { q: "Marx was trained in a philosophy in which every social order is one stage of a history. Hunt says the “greatest deficiency” Marx found in the economists before him was the lack of something. What?",
+      choices: [
+        { ok: true, t: "Historical perspective: they took the institutions of capitalism for features of all production.", fb: "Hunt: had they studied history, they would have found that production “can take many forms or modes,” and that European society was “currently organized in a historically specific form: capitalism” (p. 203). The criticism, he adds, “applied least to Smith.”" },
+        { t: "Mathematics: they argued in words instead of equations.", fb: "That was the complaint of the later marginalists, such as Jevons. Marx's complaint was that the economists treated one mode of production as if it were eternal (p. 203)." },
+        { t: "Sympathy: they wrote for the rich and ignored the poor.", fb: "Marx did think their conclusions defended the existing order, but the deficiency Hunt names is an intellectual one: no sense that capitalism is one form of society among several (p. 203)." },
+        { t: "Facts: they never collected statistics.", fb: "Marx's charge was not about data. It was that the economists confused what is common to all production with what is specific to capitalism (pp. 203–4)." } ] },
+    text: `<p>Without a university post, Marx turned to journalism. In October 1842 he became editor of the <em>Rheinische Zeitung</em>, a liberal newspaper in Cologne. He later wrote that reporting on a law against peasants gathering wood in the forests first made him take up economic questions. The Prussian government closed the paper in 1843.</p>
+      <p>In June 1843 he married Jenny von Westphalen, and that autumn they moved to Paris. There he read the political economists, Smith and Ricardo among them, for the first time, and filled the notebooks now called the <em>Economic and Philosophic Manuscripts of 1844</em>. In them he first described the alienation of labour; Hunt quotes them on p. 241. In August 1844 he met Friedrich Engels, the son of a German textile manufacturer whose firm had a mill in Manchester. They worked together for the rest of Marx's life. Engels's <em>The Condition of the Working Class in England</em> appeared in 1845.</p>
+      <p>Early in 1845, at the request of the Prussian government, France expelled Marx, and he moved to Brussels. With Engels he wrote <em>The German Ideology</em> (1845–46), and in 1847 he published <em>The Poverty of Philosophy</em>, a reply to the French socialist Proudhon.</p>` },
+  { title: "The year of revolutions", years: "1847–1849",
+    ask: { q: "In the 1844 notebooks Marx wrote of the worker that “He is at home when he is not working, and when he is working he is not at home” (Hunt p. 241). On Hunt's account, why does work feel like this under capitalism?",
+      choices: [
+        { ok: true, t: "The worker has sold his capacity to work: the work, its conditions, and its product belong to someone else.", fb: "Hunt: whether the labourer could sell his labour power was “completely beyond the laborer's control,” and the product was “the property of the capitalist” (p. 241). Marx called the result alienation: labour that is “not his own, but someone else's.”" },
+        { t: "Work in factories was physically harder than any work before it.", fb: "Hardship is not the point. Feudal labour was hard and exploited too, yet Hunt says a person could then “at least partially achieve this self-realization through work” (pp. 240–41). What changed was that labour became a commodity." },
+        { t: "People are lazy by nature and dislike every kind of work.", fb: "Marx held the opposite: human beings differ from animals because they work with tools, and develop their senses and intellect through working (Hunt p. 240)." } ] },
+    text: `<p>In 1847 the Communist League, a small society of German workers and craftsmen with its centre in London, asked Marx and Engels to write its programme. The <em>Manifesto of the Communist Party</em> was published in London in February 1848, days before revolution broke out in Paris. Within weeks there were risings in Vienna, Berlin, and much of Europe.</p>
+      <p>Expelled from Brussels, Marx went to Paris and then to Cologne, where he edited a new daily, the <em>Neue Rheinische Zeitung</em>, from June 1848. The revolutions were defeated. The paper was closed in May 1849 and Marx was ordered out of Prussia. After a few weeks in Paris he crossed to London in August 1849. He lived there for the rest of his life.</p>
+      <p>The <em>Manifesto</em> says what the bourgeoisie, the class that owns capital, had done to the older order: it “has left remaining no other nexus between man and man than naked self-interest, than callous ‘cash payment’” (Hunt p. 241).</p>` },
+  { title: "London", years: "1849–1867", img: ["ricardo.png", "David Ricardo (Thomas Phillips, 1821). In volume 1 of Capital, Marx took Ricardo's view that the labour embodied in production is the primary determinant of exchange values (Hunt p. 208)."],
+    ask: { q: "Marx wrote: “Nature does not produce on the one side owners of money or commodities, and on the other men possessing nothing but their own labour-power” (Hunt p. 216). What follows from this, for him?",
+      choices: [
+        { ok: true, t: "Capitalism is one historical mode of production, created by a past history, and not the natural form of society.", fb: "The relation “has no natural basis”; it is “the result of a past historical development, the product of many economic revolutions” (p. 216). So capitalism was “neither inevitable nor natural and eternal.”" },
+        { t: "Capitalism is natural, because people have always traded.", fb: "Trade is older than capitalism. What capitalism needs is a class with nothing to sell but its labour power, and that, Marx says, nature does not produce (p. 216)." },
+        { t: "Some people are owners because they were more thrifty than others.", fb: "That is the story Marx mocked as political economy's “original sin”: a “frugal elite” and “lazy rascals” (p. 233). In actual history, he said, “force” played the part." } ] },
+    text: `<p>The Marx family lived in poverty, in the early 1850s in two rooms in Dean Street, Soho. Three of their children died in these years. They lived on money sent by Engels, who had gone back to his father's firm in Manchester, and on Marx's articles as London correspondent of the <em>New York Daily Tribune</em>, for which he wrote from 1852 to 1862.</p>
+      <p>Most days he worked in the reading room of the British Museum, reading the economists and the reports of the government's factory inspectors. The commercial crisis of 1857 set him to work on seven notebooks, written in 1857 and 1858, which were rough drafts of much of <em>Capital</em>; they were published long after his death as the <em>Grundrisse</em> (Hunt pp. 202–3). A first instalment, <em>A Contribution to the Critique of Political Economy</em>, appeared in 1859.</p>
+      <p>In 1864 British and continental trade unionists founded the International Workingmen's Association in London. Marx wrote its Inaugural Address and sat on its General Council. Volume 1 of <em>Capital</em> was published in Hamburg in 1867. The drafts that were to become volumes 2 and 3 had been written mostly in the mid-1860s, before volume 1 was finished (Hunt p. 202).</p>` },
+  { title: "The last years", years: "1867–1883",
+    ask: { q: "Hunt says Marx gave the seventy-two pages of chapter 10 of <em>Capital</em>, volume 1, to the history of the struggle over the length of the working day (p. 221). Why does the length of the day matter so much in his theory?",
+      choices: [
+        { ok: true, t: "With wages at the value of labour power, the length of the day decides how much surplus value the worker produces.", fb: "The magnitude of surplus value depended, “given the subsistence requirements of workers,” “primarily on the length of the working day” (p. 221). Every hour beyond the necessary hours is surplus labour." },
+        { t: "A longer day raises the value of labour power, and so raises wages.", fb: "The value of labour power is the labour needed to produce the worker's subsistence (p. 217). Lengthening the day does not raise it; it raises the surplus." },
+        { t: "Marx thought the length of the day had no effect on profit, and wanted to prove it.", fb: "The reverse. Hunt says this is why “the capitalist class had always tried to maximize the length of the working day” (p. 236)." } ] },
+    text: `<p>In 1871 the workers of Paris held their city for two months as the Paris Commune, until the French army crushed it. Marx defended the Commune in <em>The Civil War in France</em>, written for the International. After a split with the anarchists led by Mikhail Bakunin, the International moved its council to New York in 1872 and soon broke up.</p>
+      <p>Marx kept working on the drafts of the later volumes of <em>Capital</em>, but he was often ill. In 1875 he wrote a critique of the programme adopted at Gotha by the new united German workers' party. Jenny Marx died on 2 December 1881, and their eldest daughter, also Jenny, in January 1883. Marx died at home in London on 14 March 1883 and was buried in Highgate Cemetery.</p>
+      <p>Engels pieced together and edited the drafts: volume 2 of <em>Capital</em> appeared in 1885 and volume 3 in 1894 (Hunt p. 202). Volume 3 contains Marx's account of how values are transformed into prices. Because it “was never finished by Marx,” Hunt says, that account “generally has been misunderstood” (p. 208).</p>`,
+    closing: { q: "Hunt writes that Marx's analysis of the nature and “laws of motion” of capitalism “stands quite independently of his belief” that workers would soon replace capitalism (pp. 243–44). Why can it stand on its own?",
+      choices: [
+        { ok: true, t: "It explains how capitalism works; a wrong forecast about when capitalism would end does not refute that explanation.", fb: "Hunt: “We cannot expect Marx, or any other thinker for that matter, to have been an infallible seer of the exact sequence and timing of future events” (p. 244). The <a href=\"ideas.html\">Key Ideas</a> take that analysis apart piece by piece." },
+        { t: "Because Marx's forecasts about revolution all came true.", fb: "Hunt grants that capitalism “has survived many subsequent prophecies of its impending demise made by disciples of Marx” (p. 244). His defence rests on the analysis, not the forecasts." },
+        { t: "Because events in the Soviet Union proved the analysis correct.", fb: "Hunt argues the opposite way: Marx wrote about capitalism, so events in countries that called themselves communist can neither prove nor disprove his analysis; “only events in capitalist economies could” (p. 244)." } ] } },
+];
+
+let opened = Ledger.note("about-open") || 1;   // how many chapters are open
+const host = document.getElementById("chapters");
+function chapterHTML(c, i) {
+  return `<section class="chapter reveal" id="ch${i + 1}"><h2><span class="n">${i + 1}</span>${c.title}</h2><div class="years">${c.years}</div>
+    ${c.img ? `<figure><img src="images/${c.img[0]}" alt="${c.img[1]}" loading="lazy"><figcaption>${c.img[1]}</figcaption></figure>` : ""}${c.text}</section>`;
+}
+function render() {
+  host.innerHTML = CH.slice(0, opened).map(chapterHTML).join("");
+  const next = CH[opened];
+  const gate = document.createElement("div");
+  host.append(gate);
+  if (next) {
+    Learn.mcq(gate, Object.assign({ label: `To open chapter ${opened + 1}`, onSolve: () => {
+      opened++; Ledger.note("about-open", opened);
+      const cont = document.createElement("div");
+      cont.innerHTML = `<button class="btn primary" style="margin-bottom:24px">Read chapter ${opened}: ${CH[opened - 1].title}</button>`;
+      gate.after(cont);
+      cont.querySelector("button").onclick = () => { render(); document.getElementById("ch" + opened).scrollIntoView({ behavior: "smooth", block: "start" }); };
+    } }, next.ask));
+    host.insertAdjacentHTML("beforeend", CH.slice(opened + 1).map((c, k) => `<div class="closed" style="margin-top:14px">Chapter ${opened + 2 + k} is closed.</div>`).join(""));
+  } else if (!Ledger.isDone("about")) {
+    Learn.mcq(gate, Object.assign({ label: "Last question: earn the seal", onSolve: () => Ledger.complete("about") }, CH[CH.length - 1].closing));
+  } else {
+    gate.innerHTML = `<p class="muted">✓ Seal earned. Next: the <a href="ideas.html">Key Ideas</a>.</p>`;
+  }
+}
+render();
+</script>
+</body>
+</html>

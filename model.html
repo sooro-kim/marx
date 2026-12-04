@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marx's Models</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Pinyon+Script&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .model { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; align-items: start; }
+    @media (max-width: 900px) { .model { grid-template-columns: minmax(0, 1fr); } }
+    .ctl { display: grid; gap: 14px; }
+    .ctl label { display: block; font-size: .95rem; }
+    .ctl label b { float: right; font-variant-numeric: tabular-nums; color: var(--accent); }
+    .ctl .help { font-size: .82rem; color: var(--ink-soft); margin-top: 2px; }
+    .ctl .group { font: 700 .75rem var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); border-top: 1px solid var(--rule); padding-top: 10px; }
+    .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 14px 0; }
+    .readout div { background: var(--paper-2); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; }
+    .readout small { display: block; color: var(--ink-soft); font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; }
+    .readout b { font: 700 1.5rem var(--f-display); font-variant-numeric: tabular-nums; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .85rem; color: var(--ink-soft); margin: 8px 0; }
+    .legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 5px; }
+    .verdict { padding: 12px 16px; border-radius: 6px; background: var(--paper-2); border-left: 3px solid var(--accent); }
+    .task { margin-top: 20px; }
+    section.block + section.block { margin-top: 56px; }
+    .formula { font-family: var(--f-display); font-size: 1rem; background: var(--paper-2); border: 1px solid var(--rule); border-radius: 6px; padding: 8px 12px; display: inline-block; margin: 4px 0 10px; }
+    .barlabel { font-size: .82rem; color: var(--ink-soft); margin-top: 12px; }
+    .split { display: flex; height: 34px; border-radius: 4px; overflow: hidden; margin: 4px 0 4px; border: 1px solid var(--rule); background: var(--paper-2); }
+    .split i { display: grid; place-items: center; font: 600 .8rem var(--f-body); color: #141416; font-style: normal; transition: width .25s; white-space: nowrap; overflow: hidden; }
+    .scale { display: flex; justify-content: space-between; font-size: .75rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+    .tt { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .92rem; width: 100%; min-width: 760px; }
+    .tt th, .tt td { padding: 6px 7px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
+    .tt th { font-family: var(--f-display); color: var(--ink-soft); font-size: .98rem; vertical-align: bottom; }
+    .tt th:first-child, .tt td:first-child { text-align: left; }
+    .tt input[type="number"] { width: 4.4em; padding: 4px 6px; font-size: .95rem; }
+    .tt tr.total td { font-weight: 700; border-top: 2px solid var(--rule); }
+    .tt td.pos { color: var(--right); } .tt td.neg { color: var(--wrong); }
+    .conds { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 8px; }
+    .conds li { background: var(--paper-2); border: 1px solid var(--rule); border-radius: 6px; padding: 8px 12px; font-size: .95rem; }
+    .conds li b { color: var(--right); }
+    .presets { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 12px; }
+    .warn { color: var(--wrong); font-size: .9rem; }
+  </style>
+</head>
+<body data-step="model">
+<main class="wrap">
+  <header class="page-head">
+    <p class="eyebrow">Model · Build 5</p>
+    <h1>Marx's arguments, as machines</h1>
+    <p class="lede">Three of Marx's arguments with every number exposed: the working day and the rate of surplus value, the rate of profit as the organic composition of capital rises, and the transformation of values into prices of production. Move the sliders, then solve the three tasks. The seal for this page comes from the tasks, not from looking.</p>
+  </header>
+
+  <!-- 1 -->
+  <section class="block">
+    <h2>1 · The working day</h2>
+    <p class="prose muted">The value of a day's labour power is the labour needed to produce the worker's daily subsistence: <em>n</em> hours. The working day lasts <em>d</em> hours. The first <em>n</em> hours replace the wage (<span class="k-v">necessary labour, v</span>); the rest are <span class="k-s">surplus labour, s</span>. The means of production used up pass on their own value, <span class="k-c">c</span>, unchanged (Hunt pp. 217–21).</p>
+    <div class="card model">
+      <div class="ctl">
+        <div class="group">The worker's day</div>
+        <label>Necessary labour n (hours) <b id="vn"></b><input type="range" id="n" min="1" max="10" step="0.5" value="4"><div class="help">Hours needed to produce a day's subsistence for the worker's family. Hunt's example: 4.</div></label>
+        <label>Working day d (hours) <b id="vd"></b><input type="range" id="d" min="2" max="18" step="0.5" value="10"><div class="help">Hunt's example: 10.</div></label>
+        <div class="group">Means of production</div>
+        <label>Constant capital used up c (hours) <b id="vc"></b><input type="range" id="c" min="0" max="60" step="1" value="30"><div class="help">Labour already embodied in the wool and the wear of the looms used in the day. Our number.</div></label>
+        <div class="formula">v = n &nbsp; s = d − n &nbsp; s/v = (d − n)/n<br>value of the day's product = c + v + s</div>
+      </div>
+      <div>
+        <div class="legend"><span><i style="background:var(--v)"></i>Necessary labour (v)</span><span><i style="background:var(--s)"></i>Surplus labour (s)</span><span><i style="background:var(--c)"></i>Constant capital passed on (c)</span></div>
+        <div class="barlabel">The working day, on a clock of 0 to 18 hours</div>
+        <div class="split" id="dayBar"></div>
+        <div class="scale"><span>0</span><span>6</span><span>12</span><span>18 h</span></div>
+        <div class="barlabel">The value of one worker's daily product</div>
+        <div class="split" id="valBar"></div>
+        <div class="readout">
+          <div><small>Value of labour power v</small><b id="r1v" class="k-v"></b></div>
+          <div><small>Surplus value s</small><b id="r1s" class="k-s"></b></div>
+          <div><small>Rate of surplus value s/v</small><b id="r1e"></b></div>
+          <div><small>Value of product c + v + s</small><b id="r1w"></b></div>
+        </div>
+        <p class="verdict" id="v1"></p>
+      </div>
+    </div>
+    <div class="task" id="task1"></div>
+  </section>
+
+  <!-- 2 -->
+  <section class="block">
+    <h2>2 · The rate of profit and the organic composition of capital</h2>
+    <p class="prose muted">The capitalist measures surplus value against all the capital advanced: r = s/(c + v). Dividing top and bottom by v gives r = e/(k + 1), where e = s/v is the rate of surplus value and k = c/v is the organic composition of capital (Hunt p. 236). Accumulation pushes k up. Hunt's criticism is that the same technical change can also cheapen workers' necessities and push e up (p. 238): the second slider in the second group lets you try it.</p>
+    <div class="card model">
+      <div class="ctl">
+        <div class="group">The two ratios</div>
+        <label>Rate of surplus value e = s/v <b id="ve"></b><input type="range" id="e" min="0.25" max="3" step="0.05" value="1.5"></label>
+        <label>Organic composition k = c/v <b id="vk"></b><input type="range" id="k" min="0.5" max="10" step="0.1" value="2"></label>
+        <div class="group">Hunt's objection</div>
+        <label>Rise in s/v for each unit rise in c/v <b id="vg"></b><input type="range" id="g" min="0" max="1.2" step="0.05" value="0"><div class="help">0 is Marx's case: s/v stays put while c/v rises from 1. Above 0, cheaper wage goods raise s/v as c/v rises. Our parameter.</div></label>
+        <div class="formula">r = e ÷ (k + 1)<br>with Hunt's objection: e(k) = e + g·(k − 1)</div>
+      </div>
+      <div>
+        <div class="legend"><span><i style="background:var(--s)"></i>r with s/v fixed</span><span><i style="background:var(--price);height:0;border-top:2px dashed var(--price)"></i>r when s/v rises with c/v</span></div>
+        <div id="chart2"></div>
+        <div class="readout">
+          <div><small>Out of 100 of capital: c</small><b id="r2c" class="k-c"></b></div>
+          <div><small>v</small><b id="r2v" class="k-v"></b></div>
+          <div><small>s = e × v</small><b id="r2s" class="k-s"></b></div>
+          <div><small>Rate of profit r</small><b id="r2r"></b></div>
+        </div>
+        <p class="verdict" id="v2"></p>
+      </div>
+    </div>
+    <div class="task" id="task2"></div>
+  </section>
+
+  <!-- 3 -->
+  <section class="block">
+    <h2>3 · From values to prices of production</h2>
+    <p class="prose muted">Five industries, each with its total capital c + v, of which only “c used” is used up in the year. At values, each industry's rate of profit is s/(c + v). Competition moves capital until each earns the average rate R = Σs ÷ Σ(c + v). Then price of production = cost (c used + v) + R × (c + v) (Hunt pp. 225–31). Edit any number, or load a preset.</p>
+    <div class="card">
+      <div class="presets">
+        <button class="btn small primary" id="pMarx">Marx's numbers (Tables 9.1 and 9.2)</button>
+        <button class="btn small" id="pEqual">Same c/v everywhere</button>
+      </div>
+      <div class="table-scroll"><table class="tt" id="tt"></table></div>
+      <p class="warn" id="ttWarn"></p>
+      <ul class="conds" id="conds"></ul>
+      <p class="verdict" id="v3"></p>
+    </div>
+    <div class="task" id="task3"></div>
+  </section>
+  <p class="cite" style="margin-top:28px">Simplified, stated versions of the arguments in Hunt &amp; Lautzenheiser, pp. 216–38. The 4 and 10 hours are Hunt's example (pp. 217–21). The five industries are Marx's own numbers from <em>Capital</em>, vol. 3, as Hunt gives them in Tables 9.1 and 9.2 (pp. 229–30). Every other number is ours. All formulas are listed at the top of <code>js/econ.js</code>.</p>
+</main>
+<script src="js/site.js"></script>
+<script src="js/learn.js"></script>
+<script src="js/econ.js"></script>
+<script>
+const $ = id => document.getElementById(id), fm = Econ.fmt;
+const val = id => parseFloat($(id).value);
+const COL = { c: "#9fb3c8", v: "#8fd0a8", s: "#e5574b", price: "#f2b45a", soft: "#bab4ae" };
+const h = x => (Math.round(x * 10) / 10).toString();   // hours, one decimal at most
+
+// ---------- 1 · the working day ----------
+function draw1() {
+  const n = val("n"), d = val("d"), c = val("c");
+  $("vn").textContent = h(n); $("vd").textContent = h(d); $("vc").textContent = c;
+  const r = Econ.day({ n, d, c });
+  const MAX = 18, seg = (w, col, t) => `<i style="width:${w / MAX * 100}%;background:${col}">${w / MAX > .12 ? t : ""}</i>`;
+  $("dayBar").innerHTML = seg(r.necessary, COL.v, `${h(r.necessary)} h necessary`) + seg(r.surplus, COL.s, `${h(r.surplus)} h surplus`);
+  const tot = c + r.v + r.s || 1, vseg = (w, col, t) => `<i style="width:${w / tot * 100}%;background:${col}">${w / tot > .12 ? t : ""}</i>`;
+  $("valBar").innerHTML = vseg(c, COL.c, `c ${c}`) + vseg(r.v, COL.v, `v ${h(r.v)}`) + vseg(r.s, COL.s, `s ${h(r.s)}`);
+  $("r1v").textContent = h(r.v) + " h"; $("r1s").textContent = h(r.s) + " h";
+  $("r1e").textContent = d > n ? r.e.toFixed(2) : "0"; $("r1w").textContent = h(c + r.v + r.s) + " h";
+  let t;
+  if (d < n) t = `A ${h(d)}-hour day does not even replace the ${h(n)} hours the worker's subsistence costs. Labour power bought at its value would make a loss: no capitalist hires on these terms.`;
+  else if (d === n) t = `The day ends just as the wage is replaced. Marx: if the value paid for labour power “is replaced by an exact equivalent, it is simply a process of producing value” (Hunt p. 218). No surplus value.`;
+  else t = `Of the ${h(d)} hours, ${h(n)} replace the wage and ${h(d - n)} are surplus labour: the worker works ${r.e.toFixed(2)} hours for the capitalist for each hour he works for himself. The capitalist paid ${h(c + n)} hours of value and sells ${h(c + d)}.`;
+  if (d >= 14) t += ` Hunt puts the upper limit of a person's capacity to work at “fourteen to eighteen hours a day” (p. 218).`;
+  $("v1").innerHTML = t;
+}
+["n", "d", "c"].forEach(id => $(id).addEventListener("input", draw1));
+draw1();
+
+// ---------- 2 · the rate of profit ----------
+function draw2() {
+  const e = val("e"), k = val("k"), g = val("g");
+  $("ve").textContent = e.toFixed(2); $("vk").textContent = k.toFixed(1); $("vg").textContent = g.toFixed(2);
+  const ks = []; for (let x = 0.5; x <= 10.0001; x += 0.1) ks.push(+x.toFixed(2));
+  const eK = x => Math.max(0, e + g * (x - 1));
+  const fixed = ks.map(x => [x, Econ.fromRatios(e, x) * 100]);
+  const series = [{ points: fixed, color: COL.s }];
+  if (g > 0) series.push({ points: ks.map(x => [x, Econ.fromRatios(eK(x), x) * 100]), color: COL.price, dash: "6 5" });
+  const ymax = Math.max(40, Math.ceil(Math.max(...series.flatMap(s => s.points.map(p => p[1]))) / 20) * 20);
+  const r = Econ.fromRatios(e, k), rg = Econ.fromRatios(eK(k), k);
+  $("chart2").innerHTML = Econ.lineSVG(series, { xmin: 0.5, xmax: 10, ymin: 0, ymax, yticks: 4, yfmt: v => v.toFixed(0) + "%",
+    xticksAt: [1, 2, 4, 6, 8, 10], xlabel: "Organic composition of capital, c/v", height: 280,
+    dots: [{ x: k, y: r * 100, color: COL.s }].concat(g > 0 ? [{ x: k, y: rg * 100, color: COL.price }] : []),
+    label: "Rate of profit as the organic composition of capital rises" });
+  const v = 100 / (k + 1), c = 100 - v;
+  $("r2c").textContent = c.toFixed(1); $("r2v").textContent = v.toFixed(1); $("r2s").textContent = (e * v).toFixed(1);
+  $("r2r").textContent = (r * 100).toFixed(1) + "%";
+  const r1 = Econ.fromRatios(e, 1), r10 = Econ.fromRatios(e, 10), rg10 = Econ.fromRatios(eK(10), 10);
+  $("v2").innerHTML = g === 0
+    ? `With s/v fixed at ${e.toFixed(2)}, r falls from ${(r1 * 100).toFixed(0)}% at c/v = 1 to ${(r10 * 100).toFixed(1)}% at c/v = 10. The same surplus labour is spread over ever more capital. Only a rise in s/v, one of Marx's counteracting influences, can hold it up.`
+    : rg10 >= r1
+    ? `With s/v rising by ${g.toFixed(2)} for each unit of c/v, the rate of profit at c/v = 10 is ${(rg10 * 100).toFixed(1)}%, not below its starting ${(r1 * 100).toFixed(0)}%. This is Hunt's point: the change that raises c/v can raise s/v enough that the rate of profit does not fall at all (p. 238).`
+    : `With s/v rising by ${g.toFixed(2)} for each unit of c/v, r still falls, to ${(rg10 * 100).toFixed(1)}% at c/v = 10 instead of ${(r10 * 100).toFixed(1)}%. The tendency is weakened; raise the slider further and it can be reversed.`;
+}
+["e", "k", "g"].forEach(id => $(id).addEventListener("input", draw2));
+draw2();
+
+// ---------- 3 · the transformation table ----------
+const EQUAL = Econ.MARX_TABLE.map(r => ({ name: r.name, c: 80, v: 20, cu: r.cu, s: 20 }));
+let rows = Econ.MARX_TABLE.map(r => Object.assign({}, r));
+const F = ["c", "v", "cu", "s"];
+function buildTable() {
+  $("tt").innerHTML = `<thead><tr><th>Industry</th><th class="k-c">c</th><th class="k-v">v</th><th>c used</th><th class="k-s">s</th>
+      <th>s/v</th><th>c/v</th><th>Cost<br>c used + v</th><th>Value<br>cost + s</th><th>Rate at<br>values</th><th class="k-price">Profit<br>R(c + v)</th><th class="k-price">Price of<br>production</th><th>Deviation<br>price − value</th><th>Profit/v<br>realized</th></tr></thead>
+    <tbody>${rows.map((r, i) => `<tr><td>${r.name}</td>${F.map(f => `<td><input type="number" min="0" step="1" data-i="${i}" data-f="${f}" value="${r[f]}" aria-label="Industry ${r.name} ${f}"></td>`).join("")}
+      <td id="o${i}"></td></tr>`).join("")}</tbody><tfoot id="tfoot"></tfoot>`;
+  $("tt").querySelectorAll("input").forEach(inp => inp.addEventListener("input", () => {
+    const x = parseFloat(inp.value);
+    rows[+inp.dataset.i][inp.dataset.f] = isNaN(x) ? 0 : x;
+    draw3();
+  }));
+  draw3();
+}
+function draw3() {
+  const warn = [];
+  rows.forEach(r => { if (r.v <= 0) warn.push(`Industry ${r.name} needs some variable capital: v must be above 0.`); if (r.cu > r.c) warn.push(`Industry ${r.name} cannot use up more constant capital (${r.cu}) than it has (${r.c}).`); });
+  $("ttWarn").textContent = warn.join(" ");
+  if (warn.length) return;
+  const T = Econ.transform(rows), sg = x => (x > 0.0001 ? "+" : "") + fm(x, Number.isInteger(+x.toFixed(4)) ? 0 : 1);
+  const one = x => fm(x, Number.isInteger(+x.toFixed(4)) ? 0 : 1);
+  T.rows.forEach((r, i) => {
+    const cell = $("o" + i);
+    const tr = cell.parentElement;
+    while (cell.nextSibling) cell.nextSibling.remove();
+    cell.textContent = (r.s / r.v).toFixed(2);
+    tr.insertAdjacentHTML("beforeend", `<td>${r.k.toFixed(2)}</td><td>${one(r.cost)}</td><td>${one(r.value)}</td><td>${(r.ownRate * 100).toFixed(0)}%</td>
+      <td>${one(r.profit)}</td><td>${one(r.price)}</td><td class="${r.deviation > 0.0001 ? "pos" : r.deviation < -0.0001 ? "neg" : ""}">${Math.abs(r.deviation) < 0.0001 ? "0" : sg(r.deviation)}</td><td>${(r.profit / r.v).toFixed(2)}</td>`);
+  });
+  const t = T.totals, sumC = rows.reduce((a, r) => a + r.c, 0), sumV = rows.reduce((a, r) => a + r.v, 0);
+  $("tfoot").innerHTML = `<tr class="total"><td>Total</td><td>${one(sumC)}</td><td>${one(sumV)}</td><td>${one(rows.reduce((a, r) => a + r.cu, 0))}</td><td>${one(t.s)}</td>
+    <td>${(t.s / sumV).toFixed(2)}</td><td>${(sumC / sumV).toFixed(2)}</td><td>${one(t.cost)}</td><td>${one(t.value)}</td><td>R = ${(T.R * 100).toFixed(1)}%</td><td>${one(t.profit)}</td><td>${one(t.price)}</td><td>${Math.abs(t.deviation) < 0.0001 ? "0" : sg(t.deviation)}</td><td></td></tr>`;
+  const rates = T.rows.map(r => r.profit / (r.c + r.v));
+  $("conds").innerHTML = [
+    [`Every industry earns the average rate, ${(T.R * 100).toFixed(1)}%`, Math.max(...rates) - Math.min(...rates) < 1e-9],
+    [`Total prices = total values: ${one(t.price)} and ${one(t.value)}`, Math.abs(t.price - t.value) < 1e-9],
+    [`Total profit = total surplus value: ${one(t.profit)} and ${one(t.s)}`, Math.abs(t.profit - t.s) < 1e-9],
+  ].map(([txt, ok], i) => `<li><b>${ok ? "✓" : "✗"}</b> Condition ${i + 1}: ${txt}</li>`).join("");
+  const ks = T.rows.map(r => r.k), same = Math.max(...ks) - Math.min(...ks) < 1e-9;
+  const up = T.rows.filter(r => r.deviation > 0.0001).map(r => r.name), down = T.rows.filter(r => r.deviation < -0.0001).map(r => r.name);
+  $("v3").innerHTML = same
+    ? `Every industry has the same c/v, ${ks[0].toFixed(2)}. With equal s/v, the rates of profit at values are already equal, so no capital moves and prices of production equal values. Only differences in the organic composition of capital make the transformation necessary (Hunt p. 226).`
+    : `Prices rise above values in ${up.join(", ") || "no industry"} and fall below them in ${down.join(", ") || "no industry"}, with an average c/v of ${(sumC / sumV).toFixed(2)}: surplus value moves from industries with low c/v to those with high c/v (Hunt p. 227). All three conditions hold, and with this procedure they always will, because the inputs are still counted at their values. Marx left “two different prices” for each commodity, one as output and one as input (p. 231); the solutions that transform the inputs too keep only two of the three conditions.`;
+}
+$("pMarx").onclick = () => { rows = Econ.MARX_TABLE.map(r => Object.assign({}, r)); buildTable(); };
+$("pEqual").onclick = () => { rows = EQUAL.map(r => Object.assign({}, r)); buildTable(); };
+buildTable();
+
+// ---------- the three tasks ----------
+let done = Ledger.note("model-tasks") || [];
+function solve(k) { if (!done.includes(k)) done.push(k); Ledger.note("model-tasks", done); if (done.length === 3) Ledger.complete("model"); }
+const TASKS = [
+  ["task1", "t1", { label: "Task 1 of 3", q: "Hold necessary labour at Hunt's <strong>4 hours</strong>. How long must the working day be for the rate of surplus value to reach <strong>2</strong>?",
+      answer: 12, unit: "hours",
+      misses: [{ when: v => v === 8, fb: "An 8-hour day leaves 4 hours of surplus labour: s/v = 4 ÷ 4 = 1." },
+               { when: v => v === 10, fb: "That is Hunt's own day, which gives s/v = 6 ÷ 4 = 1.5." },
+               { when: v => v === 6, fb: "A 6-hour day gives 2 hours of surplus labour, so s = 2 hours, but s/v = 2 ÷ 4 = 0.5." },
+               { when: v => v === 16, fb: "16 hours gives 12 hours of surplus labour: s/v = 3." }],
+      reveal: "s/v = 2 means surplus labour = 2 × 4 = 8 hours. The day is 4 + 8 = 12 hours.",
+      fbRight: "4 necessary hours plus 8 surplus hours: 8 ÷ 4 = 2. Two extra hours on Hunt's day raise s/v from 1.5 to 2." }],
+  ["task2", "t2", { label: "Task 2 of 3", q: "s/v is 1.5 and the organic composition rises from 2 to 4, so the rate of profit falls from 50% to 30%. To what must <strong>s/v</strong> rise to hold the rate of profit at 50%?",
+      answer: 2.5, tol: 0.001,
+      misses: [{ when: v => Math.abs(v - 2) < 0.001, fb: "2 is 0.5 × 4. The divisor is c/v + 1 = 5, not 4." },
+               { when: v => Math.abs(v - 3) < 0.001, fb: "Doubling s/v gives r = 3 ÷ 5 = 60%, more than enough." },
+               { when: v => Math.abs(v - 1.5) < 0.001, fb: "At 1.5 the rate is 30%. It must rise." }],
+      reveal: "r = e ÷ (k + 1), so e = r × (k + 1) = 0.5 × 5 = 2.5.",
+      fbRight: "0.5 × (4 + 1) = 2.5. To offset a doubling of c/v, the rate of exploitation must rise by two thirds, which is why intensifying labour is the first of Marx's counteracting influences." }],
+  ["task3", "t3", { label: "Task 3 of 3", q: "Load Marx's numbers. Then change industry V's <strong>c used</strong> from 10 to <strong>30</strong>, leaving its total capital of 100 alone. What is industry V's price of production now?",
+      answer: 57,
+      misses: [{ when: v => v === 37, fb: "37 was the price before the change. Its cost has gone up by 20." },
+               { when: v => v === 40, fb: "40 is V's new value, 30 + 5 + 5. The price adds the average profit, not V's own surplus value." },
+               { when: v => v === 35, fb: "35 is the cost, 30 + 5. Add the profit at the average rate." },
+               { when: v => v > 57.5, fb: "The average rate has not changed: it depends on total capital, c + v, not on the constant capital used up. R is still 110 ÷ 500 = 22%." }],
+      reveal: "Cost = 30 + 5 = 35. R is still 22%, because total capital is unchanged. Price = 35 + 22 = 57.",
+      fbRight: "35 + 22 = 57, still 17 above V's new value of 40. Profit is reckoned on all the capital advanced, so changing how much of it is used up changes the cost, not the profit." }],
+];
+TASKS.forEach(([host, k, o]) => {
+  const el = $(host);
+  if (done.includes(k)) { el.innerHTML = `<p class="muted">✓ ${o.label} solved.</p>`; return; }
+  Learn.num(el, Object.assign({}, o, { onSolve: () => solve(k) }));
+});
+</script>
+</body>
+</html>
